@@ -22,3 +22,68 @@
 @font-face{font-family:'Mist Serif';src:url('https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/serif.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'Mist Script';src:url('https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/script.woff2') format('woff2');font-weight:400;font-display:swap}
 @media(prefers-reduced-motion:reduce){#mist-living-water .alw-canvas{cursor:default}}
+
+/* Cool violet edition — shared palette across every page */
+:root{
+  --paper:#e9e4f2;--paper-light:#f5f1fa;--ink:#302b40;--muted:#827991;
+  --red:#75608f;--line:rgba(78,65,105,.2);
+}
+html,body{background:#d8d0e6;color:var(--ink)}
+.app{background:var(--paper)}
+.page-heading{color:#807493}
+.tiny-mark{color:#79618f}
+.script-label{color:#82709e}
+.bottom-nav{background:rgba(235,230,244,.95);border-top-color:rgba(100,82,130,.2)}
+.nav-item{color:#958ba5}
+.nav-item.selected{color:#70578e}
+/* Mist: retain the upstream animation, shift its blue glass/water into violet */
+.intro{background:#766b9e}
+#mist-living-water,#mist-living-water .alw-screen{background:#766b9e}
+#mist-living-water .alw-photo{filter:hue-rotate(38deg) saturate(.88) brightness(.94)}
+#mist-living-water .alw-canvas{filter:hue-rotate(38deg) saturate(.88) brightness(.96)}
+#mist-living-water .alw-intro{text-shadow:0 1px 10px rgba(48,31,83,.65)}
+#mist-living-water .alw-enter{border-bottom-color:rgba(244,235,255,.7);text-shadow:0 1px 10px #463568}
+/* Letter and envelope */
+.letter{background:radial-gradient(ellipse at 50% 40%,#f4effa,#dfd7ec 78%)}
+.letter-intro>p:last-child,.memories-title>p:last-child{color:#8e83a1}
+.env-back{background:#a99abb;box-shadow:0 17px 32px rgba(63,48,89,.2)}
+.env-paper-tease{background:#f7f3fb;box-shadow:0 0 9px #66547d44}
+.env-front{background:linear-gradient(145deg,transparent 49.7%,#c7bad9 50%) left/50% 100% no-repeat,linear-gradient(215deg,transparent 49.7%,#b7a8cd 50%) right/50% 100% no-repeat}
+.env-flap{background:#d5cbe4;filter:drop-shadow(0 2px 2px #51426733)}
+.wax{background:radial-gradient(circle at 35% 30%,#9c83b8,#59436f 75%);color:#eee5fa;box-shadow:0 2px 7px #49385f66}
+.env-stamp{color:#746389}
+.open-note{color:#89799f}
+.paper{background:linear-gradient(110deg,#faf7fd,#eee8f6 48%,#f8f4fc);box-shadow:0 10px 35px #51426722}
+.paper:before{background:repeating-linear-gradient(0deg,transparent 0 31px,#c9bfd9 32px)}
+.paper-meta,.paper-date{color:#8c7ca4}
+.paper-rule,.paper-footer{border-color:#bcb0cf66}
+.paper-content{color:#40384e}
+.paper-footer{color:#817293}
+.paper-footer button{color:#6f5c88}
+/* Memories: lavender photo mounts and dusk-toned sample frames */
+.memories{background:#e5deef}
+.photo-card{background:#f4eff9;box-shadow:0 9px 22px #46385d25}
+.photo-art{background:linear-gradient(180deg,#aaa0bd 0%,#d7c8e4 40%,#85809d 41%,#45435f 100%)}
+.photo-art:before{background:radial-gradient(ellipse at 50% 0%,#d9c7e7,#9c8eae 50%,#5c5877 75%)}
+.photo-art i{background:linear-gradient(90deg,#4b485f,#77708c 50%,#444158)}
+.photo-two .photo-art{background:linear-gradient(180deg,#9d9bb5,#d2c5df 52%,#77748f 53%,#45435e)}
+.photo-three .photo-art{background:linear-gradient(180deg,#9895ae,#d9c9e7 58%,#9284a5 59%,#554d68)}
+.photo-four .photo-art{background:linear-gradient(180deg,#777a9b,#c9b9dc 52%,#706b88 53%,#3e3e59)}
+.photo-caption{color:#88799e}
+.photo-caption b{color:#40374f}
+.film-bottom{color:#827397}
+.lightbox{background:rgba(30,25,43,.95)}
+.lightbox-close{color:#f2eafa}
+.lightbox-art{background:linear-gradient(180deg,#aaa0bd,#d7c8e4 45%,#5d5878 46%,#34334b)}
+.lightbox p{color:#eee7f7}
+/* Music: plum-black vinyl and muted lilac controls */
+.music{background:radial-gradient(ellipse at 50% 43%,#f1ebf8,#ddd5e9 75%)}
+.record{background:repeating-radial-gradient(circle at center,#17151e 0 1px,#292532 2px 3px,#17151e 4px 5px);box-shadow:0 14px 30px #45385333}
+.record-label{background:radial-gradient(circle at 40% 35%,#a38bbd,#59456f 82%);color:#f1e8fb}
+.record-shadow{background:#493b5c33}
+.track-kicker,.track-info p,.timecode{color:#827493}
+.player input{accent-color:#80669f}
+.control{color:#6e6081}
+.control.play{background:#79618f;color:#f7f1fc;box-shadow:0 5px 12px #59466d33}
+.dedication{color:#827493}
+.music-foot{color:#9b8eae}

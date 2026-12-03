@@ -451,3 +451,37 @@ html,body{background:#d8d0e6;color:var(--ink)}
 #mist-living-water .alw-photo{filter:hue-rotate(27deg) saturate(.66) brightness(1.08) contrast(.94)}#mist-living-water .alw-canvas{filter:hue-rotate(27deg) saturate(.66) brightness(1.08) contrast(.94)}
 #mist-living-water:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(219,211,237,.12);mix-blend-mode:screen}
 @media(max-height:680px){.envelope{height:190px}.open-note{top:calc(43% + 112px)}}
+
+/* Enveloppe Vue-inspired 3D envelope sequence (adapted for this site's letter UI). */
+.envelope{width:min(82vw,360px);height:190px;top:44%;transform:translateY(-30%);perspective:500px;transform-style:preserve-3d;box-shadow:0 0 3px rgba(0,0,0,.22);filter:none;isolation:isolate;}
+.env-face{position:absolute;inset:0;display:block;backface-visibility:hidden;}
+.env-face-front{z-index:3;transform:rotateY(0deg);padding:12px;background:#d0c5e1;color:#665878;text-align:left;}
+.env-face-back{z-index:2;transform:rotateY(180deg);background:#b7a9cd;overflow:visible;}
+.envelope.envelope-turning{transform:translateY(-30%) rotateY(180deg);transition:transform .4s ease;}
+.env-sender{position:absolute;top:12px;left:14px;font:9px 'Cormorant Garamond',serif;letter-spacing:.15em;color:#74658b;}
+.env-stamp{position:absolute;right:13px;top:12px;width:38px;height:46px;border:1px solid #a99abb;background:#e5def0;color:#78658f;display:flex;flex-direction:column;align-items:center;justify-content:center;font:18px Georgia,serif;}
+.env-stamp small{font:8px 'Cormorant Garamond',serif;letter-spacing:.12em;}
+.env-face-front .env-address{left:18px;bottom:43px;color:#50445f;}
+.env-face-front .env-address b{font:500 17px 'Cormorant Garamond',serif;}
+.env-face-front .env-address small{font:10px 'Cormorant Garamond',serif;letter-spacing:.1em;color:#776b89;}
+.env-postmarks{position:absolute;right:14px;bottom:15px;color:#88799e;font:13px Georgia,serif;}
+.env-inside{position:absolute;inset:0;background:#c9bfd9;}
+.env-flap-seal{position:absolute;inset:0;z-index:5;transform-style:preserve-3d;transform-origin:top center;}
+.env-flap-face{position:absolute;inset:0;display:block;clip-path:polygon(50% 75%,100% 0,0 0);backface-visibility:hidden;}
+.env-flap-face.front{background:#e2d9ed;}
+.env-flap-face.back{transform:rotateY(180deg);background:#b7a9cd;border-top:1px solid #9585ac55;}
+.envelope.seal-opening .env-flap-seal{transform:rotateX(-180deg);transition:transform .4s ease;}
+.env-letter-peek{position:absolute;z-index:1;left:7%;right:7%;top:7%;height:88%;padding:15px 12px;background:#faf8fd;color:#9789a8;font:italic 12px 'Cormorant Garamond',serif;text-align:center;box-shadow:0 1px 5px #4a3b5c22;}
+.env-flap-sides,.env-flap-bottom{position:absolute;inset:0;pointer-events:none;}
+.env-flap-sides{z-index:3;background:#c2b6d5;clip-path:polygon(50% 75%,100% 0,100% 100%,0 100%,0 0);}
+.env-flap-bottom{z-index:4;background:#b8aaca;clip-path:polygon(50% 50%,100% 100%,0 100%);}
+.envelope.letter-rising .env-letter-peek{transform:translateY(-68%);transition:transform .4s ease;}
+.envelope.letter-rising .env-face-back{z-index:6;}
+.letter.opened .envelope{opacity:0;pointer-events:none;transform:translateY(-30%) rotateY(180deg) scale(.96);transition:opacity .45s .12s,transform .65s;}
+@media(max-height:680px){.envelope{height:170px;width:min(84vw,350px)}}
+
+/* Opening palette: a much paler, airy lavender. */
+.intro,#mist-living-water,#mist-living-water .alw-screen{background:#e4def1;}
+#mist-living-water .alw-photo{filter:hue-rotate(27deg) saturate(.48) brightness(1.22) contrast(.88);}
+#mist-living-water .alw-canvas{filter:hue-rotate(27deg) saturate(.48) brightness(1.2) contrast(.9);}
+#mist-living-water:after{background:rgba(238,233,248,.3);mix-blend-mode:screen;}

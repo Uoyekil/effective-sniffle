@@ -3,21 +3,21 @@ const nav=[...document.querySelectorAll('.nav-item')];
 function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));nav.forEach(n=>n.classList.toggle('selected',n.dataset.target===name));window.mistSplashEnvironment?.({active:name==='intro'});}
 nav.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.target)));
 window.addEventListener('mist:enter',()=>showPage('letter'));
-// Re-authored envelope interaction: hinged flap, then a sliding letter.
+// Enveloppe Vue-style 3D opening sequence, adapted to the existing letter pages.
 const letter=document.querySelector('.letter');
 const envelope=document.querySelector('#envelope');
 let opened=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function openLetterSequence(){
-  envelope.classList.add('flap-opening');
-  await wait(620);
-  envelope.classList.add('pulling-letter');
+  envelope.classList.add('envelope-turning');
+  await wait(430);
+  envelope.classList.add('seal-opening');
+  await wait(410);
+  envelope.classList.add('letter-rising');
   await wait(420);
   letter.classList.add('opened');
-  await wait(850);
-  const lower=document.querySelector('.paper-fold-bottom');
-  lower.animate([{transform:'rotateX(0deg)',transformOrigin:'50% 0%',boxShadow:'0 -5px 14px rgba(55,40,78,.16)'},{transform:'rotateX(178deg)',transformOrigin:'50% 0%',boxShadow:'0 0 1px rgba(55,40,78,.03)'}],{duration:720,easing:'cubic-bezier(.22,.72,.2,1)',fill:'forwards'});
-  await wait(740);letter.classList.add('unfolded');
+  await wait(900);
+  letter.classList.add('unfolded');
 }
 envelope.addEventListener('click',async()=>{if(opened)return;opened=true;document.querySelector('#openNote').style.opacity=0;await openLetterSequence();});
 const letterPages=[

@@ -87,3 +87,81 @@ html,body{background:#d8d0e6;color:var(--ink)}
 .control.play{background:#79618f;color:#f7f1fc;box-shadow:0 5px 12px #59466d33}
 .dedication{color:#827493}
 .music-foot{color:#9b8eae}
+
+/* Letter refinement: tactile lavender stationery + a roomier reading sheet */
+.letter-stage{inset:86px 8px 8px}
+.envelope{
+  width:min(88vw,390px);height:244px;top:43%;
+  filter:drop-shadow(0 16px 18px rgba(61,46,84,.16));
+}
+.env-back{
+  overflow:hidden;border:1px solid rgba(91,70,119,.24);border-radius:5px;
+  background:
+    radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.56),transparent 42%),
+    linear-gradient(138deg,#c9bdd9 0%,#a99abb 48%,#9282a9 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -12px 22px rgba(73,55,99,.10),0 18px 34px rgba(63,48,89,.18);
+}
+.env-back:before{
+  content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='.45'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;
+}
+.env-paper-tease{
+  left:8%;right:8%;height:88%;bottom:7%;border:1px solid rgba(130,111,157,.16);border-radius:2px;
+  background:linear-gradient(105deg,#fffdfd 0%,#f2edf8 52%,#e9e1f1 100%);
+  box-shadow:0 2px 12px rgba(57,43,78,.14),inset 0 0 18px rgba(255,255,255,.72);
+}
+.env-front{
+  border-radius:0 0 4px 4px;
+  background:
+    linear-gradient(145deg,transparent 49.35%,#d7cde3 50%) left/50% 100% no-repeat,
+    linear-gradient(215deg,transparent 49.35%,#c3b5d5 50%) right/50% 100% no-repeat;
+  filter:drop-shadow(0 -1px 0 rgba(255,255,255,.45));
+}
+.env-front:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;
+  background:linear-gradient(135deg,rgba(255,255,255,.42),transparent 42%,rgba(74,54,102,.12));
+}
+.env-flap{
+  height:61%;background:linear-gradient(155deg,#e4dced 0%,#d2c6e1 52%,#b9a9ce 100%);
+  filter:drop-shadow(0 3px 3px rgba(63,47,87,.2));
+}
+.env-flap:after{
+  content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(110deg,rgba(255,255,255,.32),transparent 48%,rgba(83,62,111,.10));
+}
+.wax{
+  width:48px;height:48px;font-size:18px;
+  background:radial-gradient(circle at 32% 25%,#c2afd8 0%,#8d76aa 36%,#5b456f 76%,#49375d 100%);
+  color:#f3eafb;border:1px solid rgba(239,226,250,.48);
+  box-shadow:0 3px 9px rgba(48,34,68,.38),inset 0 1px 3px rgba(255,255,255,.5),inset 0 -3px 5px rgba(43,29,61,.32);
+}
+.wax:after{content:"";position:absolute;inset:4px;border:1px solid rgba(239,226,250,.34);border-radius:50%;pointer-events:none}
+.env-stamp{right:19px;bottom:15px;color:#68577f;text-shadow:0 1px rgba(255,255,255,.45);font-size:11px}
+.open-note{top:calc(43% + 128px);letter-spacing:.24em;color:#817195}
+.paper{
+  left:0;right:0;top:0;bottom:0;border:1px solid rgba(131,111,157,.2);border-radius:3px;
+  background:linear-gradient(108deg,#fffdfd 0%,#f7f3fb 44%,#eee8f6 100%);
+  box-shadow:0 16px 42px rgba(63,48,89,.18),inset 0 0 28px rgba(255,255,255,.78);
+}
+.paper:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='sheetNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23sheetNoise)' opacity='.32'/%3E%3C/svg%3E");
+}
+.paper-inner{padding:clamp(25px,5vw,34px) clamp(24px,6vw,38px) 16px}
+.paper-rule{margin:15px 0 28px;background:linear-gradient(90deg,transparent,#b9a9cc 12%,#b9a9cc 88%,transparent)}
+.paper-content{font-size:14px;line-height:2.2;letter-spacing:.055em;padding:0 2px}
+.paper-content h2{font-size:21px;margin:14px 0 22px;color:#383149}
+.paper-content p{margin-bottom:19px}
+.paper-date{font-size:11px;letter-spacing:.2em}
+.paper-footer{padding-top:14px}
+.paper-footer button{padding:9px 4px;letter-spacing:.16em}
+@media(max-height:680px){
+  .letter-stage{inset:76px 7px 5px}
+  .envelope{height:210px;width:min(86vw,350px)}
+  .open-note{top:calc(43% + 111px)}
+  .paper-inner{padding-top:20px;padding-bottom:10px}
+  .paper-rule{margin:10px 0 17px}
+  .paper-content{font-size:13px;line-height:1.9}
+  .paper-content p{margin-bottom:12px}
+}

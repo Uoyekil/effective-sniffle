@@ -165,3 +165,24 @@ html,body{background:#d8d0e6;color:var(--ink)}
   .paper-content{font-size:13px;line-height:1.9}
   .paper-content p{margin-bottom:12px}
 }
+
+/* Hand-torn envelope interaction */
+.envelope{touch-action:pan-y;overflow:visible}
+.env-back{overflow:hidden}
+.env-front{top:25px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);}
+.tear-strip{position:absolute;z-index:6;left:0;right:0;top:0;height:38px;display:block;cursor:ew-resize;touch-action:none;
+  background:linear-gradient(180deg,#eee8f5 0%,#d9cde7 45%,#c4b5d6 100%);
+  border-top:1px solid rgba(255,255,255,.72);box-shadow:0 3px 7px rgba(59,43,79,.16),inset 0 1px 3px rgba(255,255,255,.75);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transition:filter .2s;}
+.tear-strip:before{content:"";position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tear-strip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(89,68,116,.35);box-shadow:0 2px 3px rgba(63,47,87,.22)}
+.tear-hint{position:absolute;right:12px;top:10px;color:#796a8e;font:8px 'Cormorant Garamond',serif;letter-spacing:.18em;opacity:.72;pointer-events:none}
+.envelope.tearing .tear-strip{filter:brightness(1.08);}
+.envelope.torn .tear-strip{pointer-events:none;transform:translateY(-54px) rotate(-5deg);opacity:0;transition:transform .62s cubic-bezier(.2,.7,.2,1),opacity .55s;}
+.envelope.torn .env-flap{transform:rotateX(180deg);opacity:.2}
+.envelope.torn .wax{opacity:0;transform:translate(-50%,-90%) scale(.7);transition:.45s}
+.envelope.torn .env-paper-tease{transform:translateY(-74%);transition:transform .75s .12s cubic-bezier(.2,.7,.2,1)}
+.letter.opened .envelope{opacity:1;pointer-events:none;transform:translateY(-30%) scale(.94);}
+.letter.opened .paper{transition-delay:.35s}
+.letter.opened .open-note{opacity:0}
+@media(max-height:680px){.tear-strip{height:34px}.tear-hint{top:8px}}

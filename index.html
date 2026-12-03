@@ -8,11 +8,15 @@
 <body>
   <main class="app" id="app">
     <section class="page intro active" data-page="intro" aria-label="开屏">
-      <canvas id="water" aria-label="轻触水面，泛起涟漪"></canvas>
-      <div class="water-grain"></div><div class="intro-top"><span class="eyebrow">A PRIVATE LITTLE WORLD</span><span class="edition">NO. 141</span></div>
-      <div class="intro-copy"><p class="overline">SOMEWHERE, IN OUR TIME</p><h1>有些时光，<br>值得慢慢想起。</h1><p class="intro-hint" id="introHint">轻触水面，看看雾气之后。</p><p class="reveal-line" id="revealLine">每一次想念，都是一次温柔的回声。</p></div>
-      <button class="enter-link" id="enterBtn">OPEN THE MEMORY <span>↗</span></button>
-      <div class="water-caption">EVEN THE QUIETEST MOMENT LEAVES A RIPPLE</div>
+      <div id="mist-living-water">
+        <div class="alw-screen">
+          <img class="alw-photo" src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/mist.webp" alt="蓝色雾面玻璃与水滴" crossorigin="anonymous" fetchpriority="high">
+          <canvas class="alw-canvas" aria-label="用手指擦开雾气，拨动水面"></canvas>
+          <div class="alw-intro"><div class="alw-en">A PRIVATE LITTLE WORLD · NO. 141</div><div class="alw-cn">有些时光，值得慢慢想起。</div></div>
+          <button class="alw-enter" type="button" aria-label="进入回忆">ENTER THE MEMORY ↗</button>
+          <span class="alw-access" aria-live="polite"></span>
+        </div>
+      </div>
     </section>
 
     <section class="page letter" data-page="letter" aria-label="信件">
@@ -58,6 +62,8 @@
 
     <nav class="bottom-nav" aria-label="主导航"><button class="nav-item selected" data-target="intro"><span class="nav-icon">◌</span><span>HOME</span></button><button class="nav-item" data-target="letter"><span class="nav-icon">✉</span><span>LETTER</span></button><button class="nav-item" data-target="memories"><span class="nav-icon">▧</span><span>PHOTOS</span></button><button class="nav-item" data-target="music"><span class="nav-icon">♫</span><span>MUSIC</span></button></nav>
   </main>
+  <script src="mist-quotes.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/splash.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ Then open `http://localhost:8000` on a phone or in a mobile browser emulator.
 
 ## Included
 
-- Warm sunset water opening with canvas ripple rings and progressive reveal text.
+- Mist opening integrated from `eveninwinter/mist`: WebGL water refraction, fog-clearing gestures, ripple response, and progressive quote reveal. The upstream photo and font assets are loaded from the original GitHub repository.
 - Envelope opening transition into a near-full-screen letter sheet with three-page controls.
 - Horizontal filmstrip gallery with tap-to-enlarge lightbox.
 - Minimal vinyl player interface (visual-only until an audio file is supplied).
@@ -26,4 +26,4 @@ Replace the sample letter copy in `app.js`, swap the four CSS photo-art placehol
 
 ## Note on the `eveninwinter/mist` reference
 
-The opening currently implements a lightweight native canvas water/ripple treatment inspired by the interaction direction. It does not bundle the Mist repository's code or artwork. The Mist repository's own license is a custom noncommercial-use license; obtain separate written permission before commercial use if you later decide to integrate its actual implementation.
+The opening now loads the original `MistSplash/splash.js`, `splash.css`-equivalent styling, quote module, photo, and fonts from `eveninwinter/mist` on GitHub. This means the splash requires an internet connection and the upstream paths to remain available. The repository uses a custom noncommercial-use license (not MIT): keep the license/notices when sharing, and obtain separate written permission before any commercial use. The rest of this site remains your original prototype code.

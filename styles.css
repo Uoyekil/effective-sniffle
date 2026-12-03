@@ -284,3 +284,78 @@ html,body{background:#d8d0e6;color:var(--ink)}
 .paper-rule,.paper-footer{border-color:#bcb0cf66}
 .paper-footer button{color:#6f5c88}
 @media(max-height:680px){.envelope{height:180px;width:min(88vw,360px);top:43%}.open-note{top:calc(43% + 98px)}.paper-inner{padding-top:20px;padding-bottom:10px}.paper-content{font-size:13px;line-height:1.9}.paper-content p{margin-bottom:12px}}
+
+/* Fix: peel the violet tear tape upward on a 3D hinge instead of translating it sideways. */
+.tear-strip{
+  inset:auto 0 auto 0;
+  top:0;
+  height:30px;
+  z-index:7;
+  overflow:visible;
+  transform:none;
+  transform-origin:100% 100%;
+  transform-style:preserve-3d;
+  perspective:700px;
+  background:linear-gradient(180deg,#f2edf9 0%,#e5ddef 58%,#cfc3df 100%);
+  box-shadow:inset 0 1px 0 #fff,0 2px 5px #4c3d6028;
+  clip-path:none!important;
+  backface-visibility:visible;
+}
+.tear-strip:before{
+  inset:0;
+  height:100%;
+  background:linear-gradient(180deg,#f8f5fc 0%,#e8e1f1 62%,#d1c6e0 100%);
+  border-bottom:1px solid #a99abb88;
+  transform-origin:100% 100%;
+  transform:rotateX(calc(var(--tear-progress,0) * -155deg));
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  box-shadow:0 5px 9px rgba(53,39,75,calc(var(--tear-progress,0) * .28));
+}
+.tear-strip:after{
+  bottom:0;
+  height:2px;
+  background:linear-gradient(90deg,#b9a9ce,#f9f6fc 48%,#aa99c2);
+  box-shadow:0 2px 5px rgba(56,42,78,.22);
+}
+.tear-lift{
+  position:absolute;
+  z-index:2;
+  right:0;
+  top:0;
+  left:auto;
+  width:calc(var(--tear-progress,0) * 100%);
+  height:30px;
+  pointer-events:none;
+  transform-origin:100% 100%;
+  transform:rotateX(calc(var(--tear-progress,0) * -158deg));
+  transform-style:preserve-3d;
+  backface-visibility:visible;
+  background:linear-gradient(180deg,#faf8fe 0%,#e7e0f0 55%,#c4b7d6 100%);
+  border:1px solid rgba(155,139,180,.55);
+  border-bottom:2px solid #a99abb;
+  box-shadow:0 7px 12px rgba(54,40,78,calc(var(--tear-progress,0) * .28));
+}
+.tear-lift:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,#b7a9ca,#e8e1f0 55%,#f7f3fc);
+  transform:rotateY(180deg);
+  backface-visibility:hidden;
+}
+.tear-curl{
+  z-index:3;
+  top:26px;
+  height:7px;
+  background:linear-gradient(180deg,rgba(111,91,139,.35),rgba(255,255,255,.78),transparent);
+  opacity:calc(.12 + var(--tear-progress,0) * .9);
+}
+.envelope.tearing .tear-strip{filter:brightness(1.04)}
+.envelope.torn .tear-strip{
+  transform:rotateX(-170deg) translateY(-3px);
+  transform-origin:100% 100%;
+  opacity:0;
+  transition:transform .62s cubic-bezier(.2,.7,.2,1),opacity .5s .12s;
+  pointer-events:none;
+}

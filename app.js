@@ -13,8 +13,8 @@ const frontPoly=`polygon(0 0,100% 0,${edgePoints},100% 100%,0 100%)`;
 const stripPoly=`polygon(0 0,100% 0%,${edge.slice().reverse().map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')})`;
 envelope.querySelector('.env-front').style.clipPath=frontPoly;
 tearStrip.style.clipPath=stripPoly;
-function setTearProgress(p){tearProgress=Math.max(0,Math.min(1,p));tearStrip.style.setProperty('--tear-progress',tearProgress);tearStrip.style.setProperty('--tear-angle',`${tearProgress*180}deg`);tearStrip.style.setProperty('--tear-x',`${-tearProgress*100}%`);}
-function springBack(){envelope.classList.remove('tearing');tearStrip.style.transition='--tear-progress .42s cubic-bezier(.2,.8,.2,1),transform .42s ease';setTearProgress(0);tearStrip.style.transform='';setTimeout(()=>tearStrip.style.transition='',450);}
+function setTearProgress(p){tearProgress=Math.max(0,Math.min(1,p));tearStrip.style.setProperty('--tear-progress',tearProgress);tearStrip.style.setProperty('--tear-angle',`${-tearProgress*158}deg`);tearStrip.style.setProperty('--tear-x',`${-tearProgress*100}%`);}
+function springBack(){envelope.classList.remove('tearing');tearStrip.style.transition='--tear-progress .42s cubic-bezier(.2,.8,.2,1)';setTearProgress(0);setTimeout(()=>tearStrip.style.transition='',450);}
 tearStrip.addEventListener('pointerdown',e=>{if(torn||opened)return;dragging=true;dragStart=e.clientX;tearStrip.setPointerCapture(e.pointerId);envelope.classList.add('tearing');tearStrip.style.transition='none';});
 tearStrip.addEventListener('pointermove',e=>{if(!dragging)return;const w=envelope.getBoundingClientRect().width;const p=Math.max(0,Math.min(1,(dragStart-e.clientX)/w));setTearProgress(p);});
 function finishTear(){if(!dragging)return;dragging=false;if(tearProgress<1/3){springBack();return;}torn=true;envelope.classList.remove('tearing');envelope.classList.add('torn');document.querySelector('#openNote').textContent='THE SEAL IS BROKEN · TAP TO DRAW OUT';}

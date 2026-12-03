@@ -12,7 +12,7 @@ const stripPoly=['0% 0%','100% 0%',...edge.slice().reverse().map(([x,y])=>`${x.t
 const frontPoly=[...edge.map(([x,y])=>`${x.toFixed(2)}% ${(y*.173).toFixed(2)}%`),'100% 100%','0% 100%'].join(',');
 tearStrip.style.clipPath=`polygon(${stripPoly})`;
 envelope.querySelector('.env-front').style.clipPath=`polygon(${frontPoly})`;
-function setTearProgress(p){tearProgress=Math.max(0,Math.min(1,p));tearStrip.style.setProperty('--tear-progress',tearProgress);tearStrip.style.clipPath=`polygon(${(100-tearProgress*100).toFixed(2)}% 0%,100% 0%,${edge.slice().reverse().map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')},${(100-tearProgress*100).toFixed(2)}% 100%)`;}
+function setTearProgress(p){tearProgress=Math.max(0,Math.min(1,p));tearStrip.style.setProperty('--tear-progress',tearProgress);tearStrip.style.transform=`translateX(${-tearProgress*100}%)`;tearStrip.style.clipPath=`polygon(0 0,100% 0%,${edge.slice().reverse().map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')},0 100%)`;}
 function springBack(){envelope.classList.remove('tearing');tearStrip.style.transition='clip-path .38s ease,transform .38s ease';setTearProgress(0);setTimeout(()=>tearStrip.style.transition='',400);}
 tearStrip.addEventListener('pointerdown',e=>{if(torn||opened)return;dragging=true;dragStart=e.clientX;tearStrip.setPointerCapture(e.pointerId);envelope.classList.add('tearing');});
 tearStrip.addEventListener('pointermove',e=>{if(!dragging)return;const w=envelope.getBoundingClientRect().width;const p=Math.max(0,Math.min(1,(dragStart-e.clientX)/w));setTearProgress(p);});

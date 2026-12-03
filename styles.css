@@ -426,3 +426,28 @@ html,body{background:#d8d0e6;color:var(--ink)}
 .letter.opened:not(.unfolded) .paper-fold-top,.letter.opened:not(.unfolded) .paper-fold-bottom{transform:none;}
 .letter.unfolded .paper-fold{opacity:0;pointer-events:none;transition:opacity .25s .12s}
 @media(prefers-reduced-motion:reduce){.envelope.flap-opening .env-opening-flap{animation-duration:.01ms}.tear-strip.springing .tear-lift{transition-duration:.01ms}}
+
+
+/* Envelope redesign: hinged flap inspired by Enveloppe Vue's interaction, independently re-authored in plain CSS/JS. */
+.envelope{perspective:1100px;transform-style:preserve-3d;overflow:visible;cursor:pointer;touch-action:manipulation}
+.env-back{z-index:0}
+.env-letter-folded{position:absolute;z-index:1;left:8%;right:8%;bottom:7%;height:88%;background:linear-gradient(110deg,#fffdfd,#f2edf8 55%,#e8e0f0);border:1px solid rgba(130,111,157,.18);border-radius:2px;box-shadow:0 2px 12px rgba(57,43,78,.14);transform:translateY(0);transition:transform .95s cubic-bezier(.2,.72,.2,1)}
+.env-letter-folded i{position:absolute;inset:12% 10%;border-top:1px solid #cfc4dc;opacity:.55}
+.env-front{z-index:3;inset:0;border-radius:0 0 4px 4px}
+.env-flap{position:absolute;z-index:5;left:0;right:0;top:0;height:62%;background:linear-gradient(155deg,#e7dfef 0%,#d4c9e3 52%,#bcaed2 100%);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0%;transform:rotateX(0deg);backface-visibility:visible;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.22,.72,.2,1);filter:drop-shadow(0 4px 4px rgba(63,47,87,.2))}
+.env-address{position:absolute;z-index:4;left:20px;bottom:25px;display:flex;flex-direction:column;align-items:flex-start;color:#68577f;text-align:left;pointer-events:none}
+.env-address b{font:italic 17px 'Cormorant Garamond',serif;font-weight:500}.env-address small{margin-top:4px;font:9px 'Cormorant Garamond',serif;letter-spacing:.13em}
+.env-postmarks{position:absolute;z-index:4;right:18px;bottom:17px;display:flex;gap:8px;align-items:center;color:#77658f;font:11px 'Cormorant Garamond',serif;pointer-events:none}
+.wax{z-index:6;top:52%;left:50%;pointer-events:none}
+.envelope.flap-opening .env-flap{transform:rotateX(-178deg)}
+.envelope.flap-opening .wax{opacity:0;transform:translate(-50%,-50%) scale(.72);transition:opacity .22s,transform .3s}
+.envelope.pulling-letter .env-letter-folded{transform:translateY(-64%) scale(1.02);z-index:6}
+.letter.opened .envelope{opacity:0;pointer-events:none;transform:translateY(-30%) scale(.96);transition:opacity .55s .18s,transform .8s}
+.paper-fold-top,.paper-fold-bottom{transform-style:preserve-3d;backface-visibility:hidden}.paper-fold-top{transform-origin:50% 100%}.paper-fold-bottom{transform-origin:50% 0%}
+.letter.opened:not(.unfolded) .paper-fold-top{transform:rotateX(-178deg)}.letter.opened:not(.unfolded) .paper-fold-bottom{transform:rotateX(178deg)}.letter.unfolded .paper-fold{opacity:0;pointer-events:none}
+.open-note{top:calc(43% + 137px)}
+/* A softer, paler lavender cast on the Mist opening screen. */
+.intro,#mist-living-water,#mist-living-water .alw-screen{background:#aaa0c5}
+#mist-living-water .alw-photo{filter:hue-rotate(27deg) saturate(.66) brightness(1.08) contrast(.94)}#mist-living-water .alw-canvas{filter:hue-rotate(27deg) saturate(.66) brightness(1.08) contrast(.94)}
+#mist-living-water:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(219,211,237,.12);mix-blend-mode:screen}
+@media(max-height:680px){.envelope{height:190px}.open-note{top:calc(43% + 112px)}}

@@ -9,3 +9,8 @@ The upstream project is distributed under its own custom **Noncommercial Use Ter
 https://github.com/eveninwinter/mist/blob/main/LICENSE
 
 The local `mist-quotes.js` copy is newly written for this site. The rest of the site prototype is separate original code.
+
+
+## Enveloppe Vue — interaction reference
+
+The envelope-opening motion was re-authored for this site in plain CSS and JavaScript, using the hinged-flap / sliding-letter interaction as a visual reference: https://github.com/peng-hf/enveloppe-vue and https://enveloppe-vue.lyfing.dev/. No Enveloppe Vue source files or assets are copied into this project. The upstream repository does not clearly identify a license in its README, so its source is not redistributed here.

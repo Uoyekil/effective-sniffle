@@ -26,8 +26,25 @@ const letterPages=[
   `<p class="paper-date">UNTIL WE MEET AGAIN</p><h2>最后一页：</h2><p>如果有一天我们再次翻开这封信，希望仍能记得此刻的心情。</p><p>时间会往前走，而这里会替我们留住一点点从前。</p><p class="paper-sign">珍重<br><span>— 141</span></p>`
 ];let pageNo=0;function renderLetter(){document.querySelector('#paperContent').innerHTML=letterPages[pageNo];document.querySelector('#pageCount').textContent=`0${pageNo+1} / 03`;document.querySelector('#prevPage').disabled=pageNo===0;document.querySelector('#nextPage').disabled=pageNo===2;}
 document.querySelector('#prevPage').addEventListener('click',()=>{pageNo=Math.max(0,pageNo-1);renderLetter()});document.querySelector('#nextPage').addEventListener('click',()=>{pageNo=Math.min(2,pageNo+1);renderLetter()});renderLetter();
-// Filmstrip: horizontal swipe, tap a frame for a larger view.
-const film=document.querySelector('#filmTrack'),cards=[...document.querySelectorAll('.photo-card')];cards.forEach(card=>card.addEventListener('click',()=>{document.querySelector('#lightboxCaption').textContent=card.dataset.caption;document.querySelector('#lightboxArt').className='lightbox-art '+[...card.classList].find(c=>c.startsWith('photo-'));document.querySelector('#lightbox').classList.add('show')}));document.querySelector('#closeLightbox').addEventListener('click',()=>document.querySelector('#lightbox').classList.remove('show'));document.querySelector('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')e.currentTarget.classList.remove('show')});
-const filmWindow=document.querySelector('.film-window');filmWindow.addEventListener('scroll',()=>{const cardWidth=cards[0].getBoundingClientRect().width+23;const i=Math.min(4,Math.max(1,Math.round(filmWindow.scrollLeft/cardWidth)+1));document.querySelector('#filmIndex').textContent=`0${i} — 04`},{passive:true});
+// Interactive scrapbook album: open cover, turn pages, and inspect individual photos.
+const albumStage=document.querySelector('#albumStage');
+const albumCover=document.querySelector('#albumCover');
+const albumBook=document.querySelector('#albumBook');
+const turnPage=document.querySelector('#turnPage');
+const albumPrev=document.querySelector('#albumPrev');
+const albumNext=document.querySelector('#albumNext');
+const albumPageCount=document.querySelector('#albumPageCount');
+let albumOpened=false,albumFlipped=false;
+function syncAlbum(){albumPageCount.textContent=albumFlipped?'03 — 04':'01 — 02';albumPrev.disabled=!albumFlipped;albumNext.disabled=albumFlipped;turnPage.classList.toggle('flipped',albumFlipped);}
+albumCover.addEventListener('click',()=>{albumOpened=true;albumStage.classList.add('is-open');syncAlbum();});
+document.querySelector('#albumClose').addEventListener('click',()=>{albumOpened=false;albumFlipped=false;albumStage.classList.remove('is-open');syncAlbum();});
+albumNext.addEventListener('click',()=>{albumFlipped=true;syncAlbum();});
+albumPrev.addEventListener('click',()=>{albumFlipped=false;syncAlbum();});
+syncAlbum();
+const albumLightbox=document.querySelector('#albumLightbox');
+function openAlbumPhoto(el){document.querySelector('#albumLightboxCaption').textContent=el.dataset.caption||'A little memory';document.querySelector('#albumLightboxPhoto').className='album-lightbox-photo '+(el.classList.contains('snap-two')?'photo-two':el.classList.contains('snap-three')?'photo-three':'');albumLightbox.classList.add('show');}
+document.querySelectorAll('.scrap-photo[role="button"]').forEach(el=>{el.addEventListener('click',()=>openAlbumPhoto(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbumPhoto(el);}});});
+document.querySelector('#albumLightboxClose').addEventListener('click',()=>albumLightbox.classList.remove('show'));
+albumLightbox.addEventListener('click',e=>{if(e.target===albumLightbox)albumLightbox.classList.remove('show');});
 // Player controls are UI-only until the owner supplies an audio file.
 const play=document.querySelector('#playBtn'),record=document.querySelector('#record');let playing=false;play.addEventListener('click',()=>{playing=!playing;record.classList.toggle('playing',playing);play.textContent=playing?'Ⅱ':'▶';});

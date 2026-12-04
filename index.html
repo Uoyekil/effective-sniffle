@@ -39,15 +39,40 @@
 
     <section class="page memories" data-page="memories" aria-label="照片回忆">
       <header class="page-heading"><span class="eyebrow">02 / FRAGMENTS OF US</span><span class="tiny-mark">✳ 141</span></header>
-      <div class="memories-title"><p class="script-label">little moments, forever</p><h2>那些闪闪发光的日子</h2><p>向左滑动，慢慢翻看。</p></div>
-      <div class="film-window"><div class="film-track" id="filmTrack">
-        <button class="photo-card photo-one" data-caption="某个阳光很好的下午"><span class="photo-art"><i></i></span><span class="photo-caption">FRAME 001 <b>某个阳光很好的下午</b></span></button>
-        <button class="photo-card photo-two" data-caption="路过时，刚好想起你"><span class="photo-art"><i></i></span><span class="photo-caption">FRAME 002 <b>路过时，刚好想起你</b></span></button>
-        <button class="photo-card photo-three" data-caption="不特别的一天，也很珍贵"><span class="photo-art"><i></i></span><span class="photo-caption">FRAME 003 <b>不特别的一天，也很珍贵</b></span></button>
-        <button class="photo-card photo-four" data-caption="把晚风也一起收藏"><span class="photo-art"><i></i></span><span class="photo-caption">FRAME 004 <b>把晚风也一起收藏</b></span></button>
-      </div></div>
-      <div class="film-bottom"><span>35 MM / PERSONAL ARCHIVE</span><span id="filmIndex">01 — 04</span></div>
-      <div class="lightbox" id="lightbox"><button class="lightbox-close" id="closeLightbox">×</button><div class="lightbox-art" id="lightboxArt"></div><p id="lightboxCaption"></p></div>
+      <div class="memories-title"><p class="script-label">little moments, forever</p><h2>把日子装订成册</h2><p>一些想一直珍藏的瞬间。</p></div>
+      <div class="album-stage" id="albumStage">
+        <button class="album-cover" id="albumCover" aria-label="打开相册">
+          <span class="cover-stamp">A LITTLE BOOK<br>OF MEMORIES</span>
+          <span class="cover-flower flower-a">✿</span><span class="cover-flower flower-b">❀</span>
+          <span class="cover-title">Memories</span>
+          <span class="cover-subtitle">TOGETHER, ALWAYS</span>
+          <span class="cover-ribbon"></span>
+          <span class="cover-open">▱　打开相册</span>
+        </button>
+        <div class="album-book" id="albumBook" aria-label="相册内页">
+          <div class="book-spread" id="bookSpread">
+            <div class="book-page left-page">
+              <span class="page-kicker">A DAY TO REMEMBER</span>
+              <div class="scrap-photo snap-one" role="button" tabindex="0" data-caption="某个阳光很好的下午"><span class="photo-placeholder"></span><span class="photo-note">the little things ♡</span></div>
+              <p class="hand-note note-left">那些普通的日子<br>后来都闪闪发光。</p>
+              <span class="pressed-flower">✿</span>
+              <span class="book-page-no">01</span>
+            </div>
+            <div class="book-page right-page">
+              <span class="page-kicker">SOMEWHERE, WITH YOU</span>
+              <div class="scrap-photo snap-two" role="button" tabindex="0" data-caption="路过时，刚好想起你"><span class="photo-placeholder"></span><span class="photo-note">one quiet afternoon</span></div>
+              <div class="scrap-photo mini-snap snap-three" role="button" tabindex="0" data-caption="不特别的一天，也很珍贵"><span class="photo-placeholder"></span></div>
+              <p class="hand-note note-right">Good times,<br>soft memories. ♡</p>
+              <span class="book-page-no">02</span>
+            </div>
+            <div class="turn-page" id="turnPage"><div class="turn-front"><span class="page-kicker">NEXT CHAPTER</span><div class="scrap-photo snap-four"><span class="photo-placeholder"></span></div><p class="hand-note">把晚风也一起收藏。</p></div><div class="turn-back"><span class="page-kicker">ALWAYS</span><p class="hand-note">To be continued… ♡</p></div></div>
+          </div>
+          <div class="album-controls"><button id="albumPrev" aria-label="上一页">‹</button><span id="albumPageCount">01 — 02</span><button id="albumNext" aria-label="下一页">›</button></div>
+          <button class="album-close" id="albumClose" aria-label="合上相册">×</button>
+        </div>
+      </div>
+      <p class="album-hint" id="albumHint">TAP THE COVER TO OPEN</p>
+      <div class="album-lightbox" id="albumLightbox"><button class="album-lightbox-close" id="albumLightboxClose">×</button><div class="album-lightbox-photo" id="albumLightboxPhoto"></div><p id="albumLightboxCaption"></p></div>
     </section>
 
     <section class="page music" data-page="music" aria-label="音乐">

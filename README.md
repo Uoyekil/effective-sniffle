@@ -27,3 +27,6 @@ Replace the sample letter copy in `app.js`, swap the four CSS photo-art placehol
 ## Note on the `eveninwinter/mist` reference
 
 The opening now loads the original `MistSplash/splash.js`, `splash.css`-equivalent styling, quote module, photo, and fonts from `eveninwinter/mist` on GitHub. This means the splash requires an internet connection and the upstream paths to remain available. The repository uses a custom noncommercial-use license (not MIT): keep the license/notices when sharing, and obtain separate written permission before any commercial use. The rest of this site remains your original prototype code.
+
+## Memories 相册交互
+照片页已改为立体相册封面与双页剪贴簿布局：点击封面打开相册，使用左右箭头翻页，点击内页照片可打开大图查看。当前照片画面为视觉占位，后续可替换为自己的照片与说明文字。

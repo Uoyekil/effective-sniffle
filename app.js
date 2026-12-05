@@ -3,23 +3,35 @@ const nav=[...document.querySelectorAll('.nav-item')];
 function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));nav.forEach(n=>n.classList.toggle('selected',n.dataset.target===name));window.mistSplashEnvironment?.({active:name==='intro'});}
 nav.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.target)));
 window.addEventListener('mist:enter',()=>showPage('letter'));
-// Enveloppe Vue-style 3D opening sequence, adapted to the existing letter pages.
+// Reference-matched 3D envelope timeline (ported from enveloppe-vue's App.vue).
+// Keep the two envelope faces as separate backface-hidden planes: the parent turns
+// 180deg around Y, then the rear flap hinges around its top edge around X.
 const letter=document.querySelector('.letter');
 const envelope=document.querySelector('#envelope');
-let opened=false;
+const openNote=document.querySelector('#openNote');
+let opened=false, opening=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function openLetterSequence(){
+  opening=true;
+  envelope.setAttribute('aria-label','信封正在打开');
   envelope.classList.add('envelope-turning');
-  await wait(430);
+  await wait(620);
   envelope.classList.add('seal-opening');
-  await wait(410);
+  await wait(620);
   envelope.classList.add('letter-rising');
-  await wait(420);
+  await wait(620);
   letter.classList.add('opened');
   await wait(900);
   letter.classList.add('unfolded');
+  envelope.setAttribute('aria-label','信件已打开');
+  opening=false;
 }
-envelope.addEventListener('click',async()=>{if(opened)return;opened=true;document.querySelector('#openNote').style.opacity=0;await openLetterSequence();});
+envelope.addEventListener('click',async()=>{
+  if(opened||opening)return;
+  opened=true;
+  if(openNote)openNote.style.opacity='0';
+  await openLetterSequence();
+});
 const letterPages=[
   `<p class="paper-date">A DAY TO REMEMBER</p><h2>亲爱的你：</h2><p>这里会放下那些想认真保存的话。</p><p>不必急着读完。就像旧信一样，慢慢展开，慢慢读。</p><p>愿每一次翻页，都能把那一天轻轻带回来。</p><p class="paper-sign">一直珍藏着<br><span>— 你的某个人</span></p>`,
   `<p class="paper-date">A SMALL MEMORY</p><h2>我想记得的事：</h2><p>那些看似平常的片刻，后来都变成了很珍贵的收藏。</p><p>一阵风、一段路、一句没说完的话。</p><p>它们不需要多么盛大，只要曾经真实地发生过，就值得被好好保存。</p><p class="paper-sign">写于某个安静的夜晚</p>`,

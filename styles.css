@@ -504,3 +504,16 @@ html,body{background:#d8d0e6;color:var(--ink)}
 @media(max-height:680px){.memories-title{margin:22px 0 6px}.album-stage{top:48%;height:55vh}.album-book{height:min(68vw,280px)}.album-cover{height:min(95vw,340px)}.album-hint{bottom:15px}}
 @media(min-width:700px){.album-stage{width:430px}.album-book{height:300px}.album-cover{width:285px;height:365px}}
 .book-page{z-index:1}.turn-page{z-index:0}.turn-page.flipped{z-index:5}
+
+/* Correct two-sided envelope turn: each face is oriented toward its own side,
+   while the envelope itself rotates as a 3D object (never mirrored with scaleX). */
+.envelope{transform-style:preserve-3d;transform-origin:50% 50%;backface-visibility:visible;}
+.env-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d;}
+.env-face-front{transform:rotateY(0deg) translateZ(.1px);}
+.env-face-back{transform:rotateY(180deg) translateZ(.1px);}
+.envelope.envelope-turning,
+.letter.opened .envelope{transform:translateY(-30%) rotateY(180deg) scale(.96);}
+.envelope.envelope-turning{transition:transform .43s cubic-bezier(.2,.7,.2,1);}
+.petal-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+.memories>.page-heading,.memories>.memories-title,.memories>.album-stage,.memories>.album-hint,.memories>.album-lightbox{z-index:2;}
+@media(prefers-reduced-motion:reduce){.petal-canvas{display:none;}}

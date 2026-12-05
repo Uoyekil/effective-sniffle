@@ -46,5 +46,75 @@ function openAlbumPhoto(el){document.querySelector('#albumLightboxCaption').text
 document.querySelectorAll('.scrap-photo[role="button"]').forEach(el=>{el.addEventListener('click',()=>openAlbumPhoto(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbumPhoto(el);}});});
 document.querySelector('#albumLightboxClose').addEventListener('click',()=>albumLightbox.classList.remove('show'));
 albumLightbox.addEventListener('click',e=>{if(e.target===albumLightbox)albumLightbox.classList.remove('show');});
+
+// Soft sakura petals, confined to the memories page so the album remains usable.
+(()=>{
+  const canvas=document.querySelector('#petalCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const host=canvas.closest('.memories');
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width=0,height=0,raf=0,last=0,active=false,petals=[];
+  const count=()=>Math.min(30,Math.max(14,Math.round(width/22)));
+  const makePetal=(fromTop=false)=>({
+    x:Math.random()*width,
+    y:fromTop?Math.random()*height:-18-Math.random()*height*.25,
+    size:3+Math.random()*5,
+    fall:.35+Math.random()*.65,
+    drift:.25+Math.random()*.65,
+    phase:Math.random()*Math.PI*2,
+    spin:(Math.random()-.5)*.035,
+    angle:Math.random()*Math.PI*2,
+    alpha:.28+Math.random()*.42,
+    hue:Math.random()<.5?0:1
+  });
+  function resize(){
+    const r=host.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    width=r.width;height=r.height;
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+'px';canvas.style.height=height+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    petals=Array.from({length:count()},()=>makePetal(true));
+  }
+  function drawPetal(p){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+    ctx.globalAlpha=p.alpha;
+    ctx.fillStyle=p.hue?'#f4dce8':'#f6cbdc';
+    ctx.beginPath();
+    ctx.moveTo(0,-p.size);
+    ctx.bezierCurveTo(p.size*.9,-p.size*.75,p.size*1.05,p.size*.45,0,p.size);
+    ctx.bezierCurveTo(-p.size*1.05,p.size*.45,-p.size*.9,-p.size*.75,0,-p.size);
+    ctx.fill();
+    ctx.restore();
+  }
+  function frame(now){
+    if(!active)return;
+    const dt=Math.min(32,now-last||16);last=now;
+    ctx.clearRect(0,0,width,height);
+    for(const p of petals){
+      p.phase+=.012*dt;p.y+=p.fall*dt*.045;
+      p.x+=Math.sin(p.phase)*p.drift*dt*.035;
+      p.angle+=p.spin*dt;
+      drawPetal(p);
+      if(p.y>height+20||p.x<-30||p.x>width+30){
+        Object.assign(p,makePetal(false));
+        p.x=Math.random()*width;
+      }
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){
+    if(reduceMotion||active)return;
+    active=true;last=0;resize();raf=requestAnimationFrame(frame);
+  }
+  function stop(){active=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);}
+  const observer=new ResizeObserver(()=>{if(active)resize();});
+  observer.observe(host);
+  const pageObserver=new MutationObserver(()=>host.classList.contains('active')?start():stop());
+  pageObserver.observe(host,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():host.classList.contains('active')&&start());
+  if(host.classList.contains('active'))start();
+})();
+
 // Player controls are UI-only until the owner supplies an audio file.
 const play=document.querySelector('#playBtn'),record=document.querySelector('#record');let playing=false;play.addEventListener('click',()=>{playing=!playing;record.classList.toggle('playing',playing);play.textContent=playing?'Ⅱ':'▶';});

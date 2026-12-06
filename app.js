@@ -62,9 +62,55 @@ document.querySelector('#albumClose').addEventListener('click',()=>{albumOpened=
 albumNext.addEventListener('click',()=>{albumFlipped=true;syncAlbum();});
 albumPrev.addEventListener('click',()=>{albumFlipped=false;syncAlbum();});
 syncAlbum();
+
+// Scratch-to-reveal: a textured black-and-gold photo coating erased by finger or mouse.
+function mountScratchReveal(){
+  document.querySelectorAll('.photo-placeholder').forEach((stage,index)=>{
+    if(stage.querySelector('canvas')) return;
+    stage.classList.add('scratch-stage');
+    const canvas=document.createElement('canvas');
+    canvas.className='scratch-foil';
+    canvas.setAttribute('aria-label','用手指刮开相纸，显现照片');
+    stage.appendChild(canvas);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    let drawing=false, revealed=false, last=null;
+    function paint(){
+      const rect=stage.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+      canvas.style.width=rect.width+'px';canvas.style.height=rect.height+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const w=rect.width,h=rect.height;
+      const grad=ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0,'#17130d');grad.addColorStop(.28,'#4a371b');grad.addColorStop(.5,'#17130d');grad.addColorStop(.72,'#80602b');grad.addColorStop(1,'#17130d');
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+      // Fine metallic grain and restrained gold flecks.
+      for(let i=0;i<Math.floor(w*h/34);i++){
+        const x=Math.random()*w,y=Math.random()*h;
+        ctx.fillStyle=Math.random()>.72?'rgba(226,190,112,.34)':'rgba(255,255,255,.07)';
+        ctx.fillRect(x,y,Math.random()*1.2+.25,Math.random()*1.2+.25);
+      }
+      const vignette=ctx.createRadialGradient(w*.5,h*.42,2,w*.5,h*.5,Math.max(w,h)*.72);
+      vignette.addColorStop(.5,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.56)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+      ctx.textAlign='center';ctx.fillStyle='rgba(236,205,143,.9)';ctx.font='600 9px Georgia,serif';ctx.letterSpacing='2px';ctx.fillText('SCRATCH TO REVEAL',w/2,h/2-3);
+      ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='8px Georgia,serif';ctx.fillText('141  ·  A MEMORY',w/2,h/2+14);
+    }
+    function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+    function erase(e){const p=point(e);ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(28,canvas.clientWidth*.19);ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y)}else{ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1)}ctx.stroke();last=p;}
+    function progress(){try{const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;let clear=0;for(let i=3;i<d.length;i+=32)if(d[i]<30)clear++;return clear/(d.length/32)}catch(_){return 0}}
+    canvas.addEventListener('pointerdown',e=>{if(revealed)return;e.preventDefault();drawing=true;last=null;canvas.setPointerCapture(e.pointerId);erase(e)});
+    canvas.addEventListener('pointermove',e=>{if(!drawing||revealed)return;erase(e)});
+    const finish=()=>{if(!drawing)return;drawing=false;last=null;if(progress()>.43){revealed=true;canvas.classList.add('scratched-away');setTimeout(()=>canvas.remove(),650)}};
+    canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('lostpointercapture',finish);
+    paint();
+    if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{if(!revealed){const old=canvas.width;paint()}});ro.observe(stage)}
+  });
+}
+mountScratchReveal();
 const albumLightbox=document.querySelector('#albumLightbox');
 function openAlbumPhoto(el){document.querySelector('#albumLightboxCaption').textContent=el.dataset.caption||'A little memory';document.querySelector('#albumLightboxPhoto').className='album-lightbox-photo '+(el.classList.contains('snap-two')?'photo-two':el.classList.contains('snap-three')?'photo-three':'');albumLightbox.classList.add('show');}
-document.querySelectorAll('.scrap-photo[role="button"]').forEach(el=>{el.addEventListener('click',()=>openAlbumPhoto(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbumPhoto(el);}});});
+document.querySelectorAll('.scrap-photo[role="button"]').forEach(el=>{el.addEventListener('click',e=>{if(e.target.closest('.scratch-foil')){e.preventDefault();e.stopPropagation();return;}openAlbumPhoto(el)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbumPhoto(el);}});});
 document.querySelector('#albumLightboxClose').addEventListener('click',()=>albumLightbox.classList.remove('show'));
 albumLightbox.addEventListener('click',e=>{if(e.target===albumLightbox)albumLightbox.classList.remove('show');});
 // Player controls are UI-only until the owner supplies an audio file.

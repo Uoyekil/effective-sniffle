@@ -38,3 +38,11 @@ The opening now loads the original `MistSplash/splash.js`, `splash.css`-equivale
 - Kept the scrapbook album layout, page-turn interaction, and photo lightbox intact.
 - Added a low-density grayscale falling-petal layer that is visible only on the Memories page, respects reduced-motion settings, and is reduced on small screens.
 - Refined the envelope's two-sided 3D turn and flap-opening timing. The front and back are separate faces rather than a mirrored front graphic.
+
+
+## 2026-12 black & gold / scratch-to-reveal revision
+
+- Replaced the washed grayscale look with a true black-and-gold palette and warmer metallic accents.
+- Tightened the mobile Memories title and album layout to prevent the title and cover from colliding.
+- Added a touch/mouse Canvas scratch coating to the scrapbook photo frames. Scratch approximately 43% of the surface to clear the foil automatically.
+- The current album still contains illustrative placeholder art, not personal photographs. Replace each `.photo-placeholder` background with an actual image (or provide the photographs) to reveal real photos under the foil.

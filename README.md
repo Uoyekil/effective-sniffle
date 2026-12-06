@@ -30,3 +30,11 @@ The opening now loads the original `MistSplash/splash.js`, `splash.css`-equivale
 
 ## Memories 相册交互
 照片页已改为立体相册封面与双页剪贴簿布局：点击封面打开相册，使用左右箭头翻页，点击内页照片可打开大图查看。当前照片画面为视觉占位，后续可替换为自己的照片与说明文字。
+
+
+## 2026-12 grayscale revision
+
+- Updated the site-wide palette to a restrained black, white, and gray system.
+- Kept the scrapbook album layout, page-turn interaction, and photo lightbox intact.
+- Added a low-density grayscale falling-petal layer that is visible only on the Memories page, respects reduced-motion settings, and is reduced on small screens.
+- Refined the envelope's two-sided 3D turn and flap-opening timing. The front and back are separate faces rather than a mirrored front graphic.

@@ -2,36 +2,49 @@ const pages=[...document.querySelectorAll('.page')];
 const nav=[...document.querySelectorAll('.nav-item')];
 function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));nav.forEach(n=>n.classList.toggle('selected',n.dataset.target===name));window.mistSplashEnvironment?.({active:name==='intro'});}
 nav.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.target)));
+// Light, low-density grayscale petals only appear while the Memories page is active.
+const memoriesPage=document.querySelector('.memories');
+const petalField=document.createElement('div');
+petalField.className='petal-field';
+petalField.setAttribute('aria-hidden','true');
+memoriesPage.appendChild(petalField);
+const petalSettings=[
+  [4,11,18,17,-32,.48],[12,14,22,13,26,.64],[19,9,20,21,-18,.42],
+  [27,13,25,16,34,.56],[35,10,19,12,-28,.52],[43,15,24,19,22,.44],
+  [51,8,21,14,-36,.62],[59,12,23,18,30,.48],[67,9,18,13,-20,.55],
+  [75,14,26,20,28,.42],[83,10,22,15,-30,.58],[92,13,24,18,24,.46],
+  [23,17,28,23,38,.35],[71,16,27,22,-34,.38],[96,8,20,14,-24,.52],[2,16,29,24,32,.34]
+];
+petalSettings.forEach(([x,size,duration,delay,drift,alpha])=>{
+  const petal=document.createElement('i');
+  petal.className='falling-petal';
+  petal.style.setProperty('--x',x+'%');
+  petal.style.setProperty('--size',size+'px');
+  petal.style.setProperty('--duration',duration+'s');
+  petal.style.setProperty('--delay',(-delay)+'s');
+  petal.style.setProperty('--drift',drift+'vw');
+  petal.style.setProperty('--alpha',alpha);
+  petalField.appendChild(petal);
+});
+
 window.addEventListener('mist:enter',()=>showPage('letter'));
-// Reference-matched 3D envelope timeline (ported from enveloppe-vue's App.vue).
-// Keep the two envelope faces as separate backface-hidden planes: the parent turns
-// 180deg around Y, then the rear flap hinges around its top edge around X.
+// Enveloppe Vue-style 3D opening sequence, adapted to the existing letter pages.
 const letter=document.querySelector('.letter');
 const envelope=document.querySelector('#envelope');
-const openNote=document.querySelector('#openNote');
-let opened=false, opening=false;
+let opened=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function openLetterSequence(){
-  opening=true;
-  envelope.setAttribute('aria-label','信封正在打开');
   envelope.classList.add('envelope-turning');
-  await wait(620);
+  await wait(740);
   envelope.classList.add('seal-opening');
-  await wait(620);
+  await wait(520);
   envelope.classList.add('letter-rising');
-  await wait(620);
+  await wait(420);
   letter.classList.add('opened');
   await wait(900);
   letter.classList.add('unfolded');
-  envelope.setAttribute('aria-label','信件已打开');
-  opening=false;
 }
-envelope.addEventListener('click',async()=>{
-  if(opened||opening)return;
-  opened=true;
-  if(openNote)openNote.style.opacity='0';
-  await openLetterSequence();
-});
+envelope.addEventListener('click',async()=>{if(opened)return;opened=true;document.querySelector('#openNote').style.opacity=0;await openLetterSequence();});
 const letterPages=[
   `<p class="paper-date">A DAY TO REMEMBER</p><h2>亲爱的你：</h2><p>这里会放下那些想认真保存的话。</p><p>不必急着读完。就像旧信一样，慢慢展开，慢慢读。</p><p>愿每一次翻页，都能把那一天轻轻带回来。</p><p class="paper-sign">一直珍藏着<br><span>— 你的某个人</span></p>`,
   `<p class="paper-date">A SMALL MEMORY</p><h2>我想记得的事：</h2><p>那些看似平常的片刻，后来都变成了很珍贵的收藏。</p><p>一阵风、一段路、一句没说完的话。</p><p>它们不需要多么盛大，只要曾经真实地发生过，就值得被好好保存。</p><p class="paper-sign">写于某个安静的夜晚</p>`,
@@ -58,75 +71,5 @@ function openAlbumPhoto(el){document.querySelector('#albumLightboxCaption').text
 document.querySelectorAll('.scrap-photo[role="button"]').forEach(el=>{el.addEventListener('click',()=>openAlbumPhoto(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAlbumPhoto(el);}});});
 document.querySelector('#albumLightboxClose').addEventListener('click',()=>albumLightbox.classList.remove('show'));
 albumLightbox.addEventListener('click',e=>{if(e.target===albumLightbox)albumLightbox.classList.remove('show');});
-
-// Soft sakura petals, confined to the memories page so the album remains usable.
-(()=>{
-  const canvas=document.querySelector('#petalCanvas');
-  if(!canvas)return;
-  const ctx=canvas.getContext('2d');
-  const host=canvas.closest('.memories');
-  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width=0,height=0,raf=0,last=0,active=false,petals=[];
-  const count=()=>Math.min(30,Math.max(14,Math.round(width/22)));
-  const makePetal=(fromTop=false)=>({
-    x:Math.random()*width,
-    y:fromTop?Math.random()*height:-18-Math.random()*height*.25,
-    size:3+Math.random()*5,
-    fall:.35+Math.random()*.65,
-    drift:.25+Math.random()*.65,
-    phase:Math.random()*Math.PI*2,
-    spin:(Math.random()-.5)*.035,
-    angle:Math.random()*Math.PI*2,
-    alpha:.28+Math.random()*.42,
-    hue:Math.random()<.5?0:1
-  });
-  function resize(){
-    const r=host.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    width=r.width;height=r.height;
-    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    canvas.style.width=width+'px';canvas.style.height=height+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    petals=Array.from({length:count()},()=>makePetal(true));
-  }
-  function drawPetal(p){
-    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
-    ctx.globalAlpha=p.alpha;
-    ctx.fillStyle=p.hue?'#f4dce8':'#f6cbdc';
-    ctx.beginPath();
-    ctx.moveTo(0,-p.size);
-    ctx.bezierCurveTo(p.size*.9,-p.size*.75,p.size*1.05,p.size*.45,0,p.size);
-    ctx.bezierCurveTo(-p.size*1.05,p.size*.45,-p.size*.9,-p.size*.75,0,-p.size);
-    ctx.fill();
-    ctx.restore();
-  }
-  function frame(now){
-    if(!active)return;
-    const dt=Math.min(32,now-last||16);last=now;
-    ctx.clearRect(0,0,width,height);
-    for(const p of petals){
-      p.phase+=.012*dt;p.y+=p.fall*dt*.045;
-      p.x+=Math.sin(p.phase)*p.drift*dt*.035;
-      p.angle+=p.spin*dt;
-      drawPetal(p);
-      if(p.y>height+20||p.x<-30||p.x>width+30){
-        Object.assign(p,makePetal(false));
-        p.x=Math.random()*width;
-      }
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  function start(){
-    if(reduceMotion||active)return;
-    active=true;last=0;resize();raf=requestAnimationFrame(frame);
-  }
-  function stop(){active=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);}
-  const observer=new ResizeObserver(()=>{if(active)resize();});
-  observer.observe(host);
-  const pageObserver=new MutationObserver(()=>host.classList.contains('active')?start():stop());
-  pageObserver.observe(host,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():host.classList.contains('active')&&start());
-  if(host.classList.contains('active'))start();
-})();
-
 // Player controls are UI-only until the owner supplies an audio file.
 const play=document.querySelector('#playBtn'),record=document.querySelector('#record');let playing=false;play.addEventListener('click',()=>{playing=!playing;record.classList.toggle('playing',playing);play.textContent=playing?'Ⅱ':'▶';});

@@ -28,23 +28,19 @@ petalSettings.forEach(([x,size,duration,delay,drift,alpha])=>{
 });
 
 window.addEventListener('mist:enter',()=>showPage('letter'));
-// Enveloppe Vue-style 3D opening sequence, adapted to the existing letter pages.
+// A single folded sheet unfolds into the full letter.
 const letter=document.querySelector('.letter');
-const envelope=document.querySelector('#envelope');
+const foldedSheet=document.querySelector('#foldedSheet');
 let opened=false;
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function openLetterSequence(){
-  envelope.classList.add('envelope-turning');
-  await wait(740);
-  envelope.classList.add('seal-opening');
-  await wait(520);
-  envelope.classList.add('letter-rising');
-  await wait(420);
+foldedSheet.addEventListener('click',async()=>{
+  if(opened)return;
+  opened=true;
+  document.querySelector('#openNote').style.opacity=0;
   letter.classList.add('opened');
-  await wait(900);
+  await wait(1050);
   letter.classList.add('unfolded');
-}
-envelope.addEventListener('click',async()=>{if(opened)return;opened=true;document.querySelector('#openNote').style.opacity=0;await openLetterSequence();});
+});
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const letterPages=[
   `<p class="paper-date">A DAY TO REMEMBER</p><h2>亲爱的你：</h2><p>这里会放下那些想认真保存的话。</p><p>不必急着读完。就像旧信一样，慢慢展开，慢慢读。</p><p>愿每一次翻页，都能把那一天轻轻带回来。</p><p class="paper-sign">一直珍藏着<br><span>— 你的某个人</span></p>`,
   `<p class="paper-date">A SMALL MEMORY</p><h2>我想记得的事：</h2><p>那些看似平常的片刻，后来都变成了很珍贵的收藏。</p><p>一阵风、一段路、一句没说完的话。</p><p>它们不需要多么盛大，只要曾经真实地发生过，就值得被好好保存。</p><p class="paper-sign">写于某个安静的夜晚</p>`,

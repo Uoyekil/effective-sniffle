@@ -4,6 +4,15 @@
   if(!track)return;
   const cards=[...track.querySelectorAll('.gallery-card')];
   const count=document.getElementById('galleryCount');
+  
+  // 4 张回忆照片直链
+  const photoUrls = [
+    'https://i.postimg.cc/3Nm4qx4p/mmexport1796612459516.jpg',
+    'https://i.postimg.cc/ZYMj9Q5Z/mmexport1796647368815.jpg',
+    'https://i.postimg.cc/2SzqCkNj/mmexport1796647284158.jpg',
+    'https://i.postimg.cc/90K24Br4/mmexport1796612538291.jpg'
+  ];
+
   const update=()=>{
     const center=track.scrollLeft+track.clientWidth/2;
     let index=0,dist=Infinity;
@@ -11,7 +20,16 @@
     if(count)count.textContent=`${String(index+1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')}`;
   };
   track.addEventListener('scroll',update,{passive:true});
-  function init(card){
+
+  function init(card, idx){
+    // 自动把对应链接设为照片底图（保留原有暗角渐变遮罩让文字更清晰）
+    const photoBox = card.querySelector('.gallery-photo');
+    if (photoBox && photoUrls[idx]) {
+      photoBox.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.22) 100%), url("${photoUrls[idx]}")`;
+      photoBox.style.backgroundSize = 'cover';
+      photoBox.style.backgroundPosition = 'center';
+    }
+
     const canvas=card.querySelector('canvas.gallery-scratch');
     if(!canvas||canvas.dataset.initialized)return;
     canvas.dataset.initialized='1';
@@ -55,5 +73,7 @@
     requestAnimationFrame(resize);
     window.addEventListener('resize',resize,{passive:true});
   }
-  cards.forEach(init);update();requestAnimationFrame(update);
+  cards.forEach((c, i) => init(c, i));
+  update();
+  requestAnimationFrame(update);
 })();

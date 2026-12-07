@@ -1,17 +1,9 @@
-/* 照片墙刮刮卡：用 <img> 加载照片，确保刮开后一定能看到图 */
+/* Stable photo wall: canvas is always painted before interaction; no ResizeObserver dependency. */
 (() => {
   const track = document.getElementById('galleryTrack');
   if (!track) return;
   const cards = [...track.querySelectorAll('.gallery-card')];
   const count = document.getElementById('galleryCount');
-
-  // 4 张回忆照片直链（换成你自己的仓库图片也可以）
-  const photoUrls = [
-    'https://i.postimg.cc/3Nm4qx4p/mmexport1796612459516.jpg',
-    'https://i.postimg.cc/ZYMj9Q5Z/mmexport1796647368815.jpg',
-    'https://i.postimg.cc/2SzqCkNj/mmexport1796647284158.jpg',
-    'https://i.postimg.cc/90K24Br4/mmexport1796612538291.jpg'
-  ];
 
   const update = () => {
     const center = track.scrollLeft + track.clientWidth / 2;
@@ -24,94 +16,30 @@
   };
   track.addEventListener('scroll', update, { passive: true });
 
-  const painters = [];
-
-  function init(card, idx) {
-    // 1. 确保卡片是定位上下文
-    if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
-
-    // 2. 照片容器：定位、裁切、层级
-    const photoBox = card.querySelector('.gallery-photo');
-    if (!photoBox) return;
-    if (getComputedStyle(photoBox).position === 'static') photoBox.style.position = 'relative';
-    photoBox.style.overflow = 'hidden';
-    photoBox.style.zIndex = '0';
-
-    // 3. 插入真实 <img> 来显示照片（比 background-image 可靠）
-    let img = photoBox.querySelector('.gallery-img');
-    if (!img) {
-      img = document.createElement('img');
-      img.className = 'gallery-img';
-      img.alt = '';
-      img.referrerPolicy = 'no-referrer'; // 防止部分图床防盗链
-      photoBox.insertBefore(img, photoBox.firstChild);
-    }
-    Object.assign(img.style, {
-      position: 'absolute',
-      inset: '0',
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-      objectPosition: 'center',
-      zIndex: '0',
-      display: 'block',
-      pointerEvents: 'none',
-      opacity: '1'
-    });
-    img.onerror = () => {
-      // 图片加载失败时给容器一个可见的提示，避免“刮开空白”
-      photoBox.classList.add('img-error');
-      img.style.display = 'none';
-      console.warn('[gallery] 图片加载失败:', photoUrls[idx]);
-    };
-    img.onload = () => {
-      photoBox.classList.remove('img-error');
-      photoBox.classList.add('img-loaded');
-    };
-    img.src = photoUrls[idx];
-
-    // 4. 文字浮在照片上面
-    photoBox.querySelectorAll('.gallery-number, .gallery-name, .gallery-caption').forEach(el => {
-      el.style.position = 'relative';
-      el.style.zIndex = '1';
-    });
-
-    // 5. 背景兜底（img 失败时至少有一层暗色）
-    photoBox.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.22) 100%), url("${photoUrls[idx]}")`;
-    photoBox.style.backgroundSize = 'cover';
-    photoBox.style.backgroundPosition = 'center';
-    photoBox.style.backgroundColor = '#1a1a1a';
-
-    // 6. 刮刮层 canvas
+  function init(card) {
     const canvas = card.querySelector('canvas.gallery-scratch');
     if (!canvas || canvas.dataset.initialized) return;
     canvas.dataset.initialized = '1';
-    Object.assign(canvas.style, {
-      position: 'absolute',
-      inset: '0',
-      width: '100%',
-      height: '100%',
-      zIndex: '2',
-      touchAction: 'none',
-      display: 'block'
-    });
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    let drawing = false, last = null, cleared = false, cssW = 0, cssH = 0;
+    let drawing = false, last = null, cleared = false;
+    let cssW = 0, cssH = 0, dpr = 1;
 
-    function resize() {
+    function paint() {
       if (cleared) return;
       const r = card.getBoundingClientRect();
-      if (r.width < 40 || r.height < 80) return; // 隐藏页尺寸为 0，等切过来再绘
+      if (r.width < 40 || r.height < 80) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cssW = r.width; cssH = r.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cssW = r.width;
+      cssH = r.height;
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // 金属涂层
       const g = ctx.createLinearGradient(0, 0, cssW, cssH);
       g.addColorStop(0, '#bdbdbd');
       g.addColorStop(.25, '#777');
@@ -121,10 +49,14 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, cssW, cssH);
+
+      // 细横纹
       for (let y = 0; y < cssH; y += 4) {
         ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,.20)' : 'rgba(0,0,0,.10)';
         ctx.fillRect(0, y, cssW, 1);
       }
+
+      // 提示文字
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fff';
@@ -143,16 +75,17 @@
     }
 
     function erase(p) {
+      const radius = Math.max(22, Math.min(cssW, cssH) * 0.075);
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 44;
+      ctx.lineWidth = radius * 2;
       ctx.beginPath();
       if (last) {
         ctx.moveTo(last.x, last.y);
         ctx.lineTo(p.x, p.y);
       } else {
-        ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
       }
       ctx.stroke();
       last = p;
@@ -162,26 +95,20 @@
       if (cleared) return;
       cleared = true;
       canvas.classList.add('is-cleared');
-      canvas.style.transition = 'opacity .4s ease';
-      canvas.style.opacity = '0';
-      setTimeout(() => { canvas.style.display = 'none'; }, 420);
+      canvas.style.pointerEvents = 'none';
+      setTimeout(() => canvas.remove(), 700);
     }
 
     canvas.addEventListener('pointerdown', e => {
       if (cleared) return;
-      e.preventDefault();
       drawing = true;
       last = null;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       erase(pos(e));
     });
-
     canvas.addEventListener('pointermove', e => {
-      if (!drawing || cleared) return;
-      e.preventDefault();
-      erase(pos(e));
+      if (drawing && !cleared) erase(pos(e));
     });
-
     const stop = () => { drawing = false; last = null; };
     canvas.addEventListener('pointerup', () => {
       stop();
@@ -193,30 +120,35 @@
           sampled++;
           if (data[i] < 32) transparent++;
         }
-        if (sampled && transparent / sampled > .30) reveal();
+        if (sampled && transparent / sampled > 0.30) reveal();
       } catch (_) {}
     });
     canvas.addEventListener('pointercancel', stop);
     canvas.addEventListener('lostpointercapture', stop);
 
-    resize();
-    requestAnimationFrame(resize);
-    window.addEventListener('resize', () => { if (!cleared) resize(); }, { passive: true });
-
-    painters.push(() => { if (!cleared) resize(); });
+    paint();
+    // 二次布局补偿：移动端首次可能出现 0 尺寸
+    requestAnimationFrame(paint);
+    window.addEventListener('resize', () => { if (!cleared) paint(); }, { passive: true });
   }
 
-  cards.forEach((c, i) => init(c, i));
+  cards.forEach(init);
   update();
   requestAnimationFrame(update);
 
-  // 切到照片页时，等 DOM 显示后重绘 canvas
+  // 切到 PHOTOS 页时补一次绘制，防止初始 display:none 导致 canvas 0 尺寸
   document.querySelectorAll('.nav-item[data-target="memories"]').forEach(btn => {
     btn.addEventListener('click', () => {
-      setTimeout(() => {
-        painters.forEach(fn => fn());
+      requestAnimationFrame(() => {
+        cards.forEach(card => {
+          const canvas = card.querySelector('canvas.gallery-scratch');
+          if (canvas && !canvas.classList.contains('is-cleared')) {
+            canvas.dataset.initialized = '';
+            init(card);
+          }
+        });
         update();
-      }, 80);
+      });
     });
   });
 })();

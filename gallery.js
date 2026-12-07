@@ -1,79 +1,127 @@
-/* Stable photo wall: canvas is always painted before interaction; no ResizeObserver dependency. */
-(() => {
-  const track=document.getElementById('galleryTrack');
-  if(!track)return;
-  const cards=[...track.querySelectorAll('.gallery-card')];
-  const count=document.getElementById('galleryCount');
-  
-  // 4 张回忆照片直链
-  const photoUrls = [
-    'https://i.postimg.cc/3Nm4qx4p/mmexport1796612459516.jpg',
-    'https://i.postimg.cc/ZYMj9Q5Z/mmexport1796647368815.jpg',
-    'https://i.postimg.cc/2SzqCkNj/mmexport1796647284158.jpg',
-    'https://i.postimg.cc/90K24Br4/mmexport1796612538291.jpg'
-  ];
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#030303"><title>𝓛𝓸𝓿𝓮 𝓽𝓱𝓪𝓽 𝓷𝓮𝓿𝓮𝓻 𝓯𝓪𝓭𝓮𝓼</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <!-- 顶部音乐开关，由 music.js 控制 -->
+    <button class="site-music-toggle" id="siteMusicToggle" type="button" aria-label="播放或暂停音乐" aria-pressed="false">
+      <span class="music-toggle-icon">♫</span><span class="music-toggle-label">开启音乐</span>
+    </button>
 
-  const update=()=>{
-    const center=track.scrollLeft+track.clientWidth/2;
-    let index=0,dist=Infinity;
-    cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-center);if(d<dist){dist=d;index=i;}});
-    if(count)count.textContent=`${String(index+1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')}`;
-  };
-  track.addEventListener('scroll',update,{passive:true});
+    <!-- ========== 开屏页 ========== -->
+    <section class="page intro active" data-page="intro" aria-label="开屏">
+      <div id="mist-living-water">
+        <div class="alw-screen">
+          <img class="alw-photo" src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/mist.webp" alt="蓝色雾面玻璃与水滴" crossorigin="anonymous" fetchpriority="high">
+          <canvas class="alw-canvas" aria-label="用手指擦开雾气，拨动水面"></canvas>
+          <div class="alw-intro"><div class="alw-en">A PRIVATE LITTLE WORLD · NO. 141</div><div class="alw-cn">写信告诉你关于我</div></div>
+          <button class="alw-enter" type="button" aria-label="进入回忆">ENTER THE MEMORY ↗</button>
+          <span class="alw-access" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
 
-  function init(card, idx){
-    // 自动把对应链接设为照片底图（保留原有暗角渐变遮罩让文字更清晰）
-    const photoBox = card.querySelector('.gallery-photo');
-    if (photoBox && photoUrls[idx]) {
-      photoBox.style.backgroundImage = `linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.22) 100%), url("${photoUrls[idx]}")`;
-      photoBox.style.backgroundSize = 'cover';
-      photoBox.style.backgroundPosition = 'center';
-    }
+    <!-- ========== 信件页 ========== -->
+    <section class="page letter" data-page="letter" aria-label="信件">
+      <header class="page-heading"><span class="eyebrow">01 / THE LETTER</span><span class="tiny-mark">☠141</span></header>
+      <div class="letter-stage">
+        <div class="letter-intro" id="letterIntro"><p class="script-label">a letter, kept safe</p><h2>一封特殊的信件</h2><p>\缕缕/\缕缕/\缕缕/</p></div>
+        <button class="folded-sheet" id="foldedSheet" aria-label="展开信纸">
+          <span class="folded-sheet-top"><span>PRIVATE LETTER</span><b>141</b></span>
+          <span class="folded-sheet-crease"></span>
+          <span class="folded-sheet-bottom">TAP TO UNFOLD <i>↗</i></span>
+        </button>
+        <article class="paper" id="paper" aria-live="polite">
+          <div class="paper-fold paper-fold-top"></div><div class="paper-fold paper-fold-bottom"></div><div class="paper-inner"><div class="paper-meta"><span>PRIVATE CORRESPONDENCE</span><span>NO. 001</span></div><div class="paper-rule"></div>
+            <div class="paper-content" id="paperContent">
+              <!-- 由 app.js 动态渲染 -->
+            </div>
+            <div class="paper-footer"><button id="prevPage" disabled>← PREV</button><span id="pageCount">01 / 03</span><button id="nextPage">NEXT →</button></div>
+          </div>
+        </article>
+        <p class="open-note" id="openNote">A LETTER, FOLDED IN HALF · TAP TO OPEN</p>
+      </div>
+    </section>
 
-    const canvas=card.querySelector('canvas.gallery-scratch');
-    if(!canvas||canvas.dataset.initialized)return;
-    canvas.dataset.initialized='1';
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    if(!ctx)return;
-    let drawing=false,last=null,cleared=false,cssW=0,cssH=0;
-    function resize(){
-      if(cleared)return;
-      const r=card.getBoundingClientRect();
-      if(r.width<40||r.height<80)return;
-      const dpr=Math.min(window.devicePixelRatio||1,2);
-      cssW=r.width;cssH=r.height;
-      canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      const g=ctx.createLinearGradient(0,0,cssW,cssH);
-      g.addColorStop(0,'#bdbdbd');g.addColorStop(.25,'#777');g.addColorStop(.5,'#d0d0d0');g.addColorStop(.75,'#777');g.addColorStop(1,'#aaa');
-      ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,cssW,cssH);
-      for(let y=0;y<cssH;y+=4){ctx.fillStyle=y%8===0?'rgba(255,255,255,.20)':'rgba(0,0,0,.10)';ctx.fillRect(0,y,cssW,1);}
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#333';ctx.shadowBlur=3;
-      ctx.font='600 15px Georgia,serif';ctx.fillText('SCRATCH TO REVEAL',cssW/2,cssH/2-12);
-      ctx.font='11px Georgia,serif';ctx.fillText('141  ·  A MEMORY',cssW/2,cssH/2+13);ctx.shadowBlur=0;
-    }
-    function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-    function erase(p){
-      ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=44;
-      ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);}else{ctx.arc(p.x,p.y,22,0,Math.PI*2);}ctx.stroke();last=p;
-    }
-    function reveal(){if(cleared)return;cleared=true;canvas.classList.add('is-cleared');}
-    canvas.addEventListener('pointerdown',e=>{if(cleared)return;drawing=true;last=null;try{canvas.setPointerCapture(e.pointerId);}catch(_){}erase(pos(e));});
-    canvas.addEventListener('pointermove',e=>{if(drawing&&!cleared)erase(pos(e));});
-    const stop=()=>{drawing=false;last=null;};
-    canvas.addEventListener('pointerup',()=>{stop();if(cleared)return;try{
-      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      let transparent=0,sampled=0;for(let i=3;i<data.length;i+=64){sampled++;if(data[i]<32)transparent++;}
-      if(sampled&&transparent/sampled>.30)reveal();
-    }catch(_){}});
-    canvas.addEventListener('pointercancel',stop);
-    canvas.addEventListener('lostpointercapture',stop);
-    resize();
-    // A second layout pass handles mobile browsers that report zero dimensions on first paint.
-    requestAnimationFrame(resize);
-    window.addEventListener('resize',resize,{passive:true});
-  }
-  cards.forEach((c, i) => init(c, i));
-  update();
-  requestAnimationFrame(update);
-})();
+    <!-- ========== 照片墙页（刮刮卡） ========== -->
+    <section class="page memories" data-page="memories" aria-label="照片回忆">
+      <header class="page-heading"><span class="eyebrow">02 / FRAGMENTS OF US</span><span class="tiny-mark">☠141</span></header>
+      <div class="memories-title">
+        <p class="script-label">little moments, forever</p>
+        <h2>为数不多的小照片</h2>
+        <p>左右滑动浏览 · 做了刮刮乐的感觉！</p>
+      </div>
+      <div class="gallery-rebuilt" aria-label="横向滑动照片墙">
+        <div class="gallery-track" id="galleryTrack">
+          <article class="gallery-card" data-caption="超开心的一天">
+            <div class="gallery-photo scene-one"><span class="gallery-number">01</span><span class="gallery-name">A QUIET AFTERNOON</span><span class="gallery-caption">喜欢这一张</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="感觉所有的等待和戒断都值得">
+            <div class="gallery-photo scene-two"><span class="gallery-number">02</span><span class="gallery-name">SOMEWHERE WITH YOU</span><span class="gallery-caption">超幸福的瞬间</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="不特别的一天，也很珍贵">
+            <div class="gallery-photo scene-three"><span class="gallery-number">03</span><span class="gallery-name">LITTLE MOMENTS</span><span class="gallery-caption">拍照技术只能这样了…qwq</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="把晚风也一起收藏">
+            <div class="gallery-photo scene-four"><span class="gallery-number">04</span><span class="gallery-name">ALWAYS, 141</span><span class="gallery-caption">未完待续……</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+        </div>
+      </div>
+      <div class="gallery-instruction"><span>← SWIPE TO BROWSE · SCRATCH TO REVEAL →</span><span id="galleryCount">01 / 04</span></div>
+    </section>
+
+    <!-- ========== 生日蛋糕页 ========== -->
+    <section class="page music" data-page="music" aria-label="音乐">
+      <header class="page-heading"><span class="eyebrow">03 / A SONG TO KEEP</span><span class="tiny-mark">✳ 141</span></header>
+      <div class="music-heading"><p class="script-label">press play, stay awhile</p><h2>千真万确心意相通</h2></div>
+      <div class="cake-scene" id="cakeScene" aria-label="双层生日蛋糕与七根蜡烛">
+        <div class="cake-glow"></div>
+        <canvas id="cakeParticles" class="cake-particle-canvas" aria-label="旋转的黑金色粒子生日蛋糕"></canvas>
+        <div class="cake-orbit orbit-one"></div><div class="cake-orbit orbit-two"></div>
+        <div class="cake-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cake-candles" aria-label="七根可以点击吹灭的蜡烛">
+          <button class="candle" aria-label="吹灭蜡烛一"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛二"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛三"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛四"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛五"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛六"><i class="flame"></i><span></span></button>
+          <button class="candle" aria-label="吹灭蜡烛七"><i class="flame"></i><span></span></button>
+        </div>
+        <div class="cake-top"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cake-berries" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cake-layer cake-layer-top"><span class="icing-drip"></span></div>
+        <div class="cake-layer cake-layer-bottom"><span class="icing-drip"></span></div>
+        <div class="cake-piping" aria-hidden="true"></div>
+        <div class="cake-plate"></div>
+        <div class="cake-topper" aria-hidden="true"><span>141</span><i></i></div>
+      </div>
+      <div class="track-info cake-message"><span class="track-kicker">A LITTLE CELEBRATION</span><h3>纸杯蛋糕在我眼中（是我很喜欢的一只小马的台词～</h3><p>MAKE A WISH · KEEP THE MUSIC</p></div>
+      <div class="cake-actions"><button id="blowCandles" class="gold-action">吹灭蜡烛</button><button id="cakePlay" class="gold-action secondary">♫ 播放旋律</button></div>
+      <p class="dedication">“Happy birthday Simon Riley！”</p>
+      <div class="music-foot">A LITTLE MUSIC BOX OF OUR OWN</div>
+    </section>
+
+    <!-- ========== 底部导航 ========== -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item selected" data-target="intro"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/></svg></span><span>HOME</span></button>
+      <button class="nav-item" data-target="letter"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg></span><span>LETTER</span></button>
+      <button class="nav-item" data-target="memories"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><circle cx="8.5" cy="8" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></span><span>PHOTOS</span></button>
+      <button class="nav-item" data-target="music"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"/><path d="M3 10 12 3l9 7M8 10V7m8 3V7M8 14h8M8 17h8"/><path d="M12 3c-2-2-4 0-2 2m2-2c2-2 4 0 2 2"/></svg></span><span>CELEBRATE</span></button>
+    </nav>
+  </main>
+  <script src="mist-quotes.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/splash.js"></script>
+  <script src="app.js"></script>
+  <script src="gallery.js"></script>
+  <script src="music.js"></script>
+</body>
+</html>

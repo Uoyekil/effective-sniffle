@@ -1,94 +1,59 @@
-/* Independent photo-wall interactions: horizontal carousel + scratch-to-reveal. */
+/* Stable photo wall: canvas is always painted before interaction; no ResizeObserver dependency. */
 (() => {
-  const track = document.getElementById('galleryTrack');
-  if (!track) return;
-  const cards = [...track.querySelectorAll('.gallery-card')];
-  const count = document.getElementById('galleryCount');
-
-  const updateCount = () => {
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let active = 0, best = Infinity;
-    cards.forEach((card, i) => {
-      const mid = card.offsetLeft + card.offsetWidth / 2;
-      const dist = Math.abs(mid - center);
-      if (dist < best) { best = dist; active = i; }
-    });
-    if (count) count.textContent = `${String(active + 1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')}`;
+  const track=document.getElementById('galleryTrack');
+  if(!track)return;
+  const cards=[...track.querySelectorAll('.gallery-card')];
+  const count=document.getElementById('galleryCount');
+  const update=()=>{
+    const center=track.scrollLeft+track.clientWidth/2;
+    let index=0,dist=Infinity;
+    cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-center);if(d<dist){dist=d;index=i;}});
+    if(count)count.textContent=`${String(index+1).padStart(2,'0')} / ${String(cards.length).padStart(2,'0')}`;
   };
-  track.addEventListener('scroll', updateCount, {passive:true});
-  window.addEventListener('resize', () => cards.forEach(mount), {passive:true});
-
-  function mount(card) {
-    const canvas = card.querySelector('.gallery-scratch');
-    if (!canvas || canvas.dataset.ready === '1') return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    let drawing = false, last = null, revealed = false;
-    const paint = () => {
-      if (revealed) return;
-      const rect = card.getBoundingClientRect();
-      if (rect.width < 80 || rect.height < 100) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+  track.addEventListener('scroll',update,{passive:true});
+  function init(card){
+    const canvas=card.querySelector('canvas.gallery-scratch');
+    if(!canvas||canvas.dataset.initialized)return;
+    canvas.dataset.initialized='1';
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!ctx)return;
+    let drawing=false,last=null,cleared=false,cssW=0,cssH=0;
+    function resize(){
+      if(cleared)return;
+      const r=card.getBoundingClientRect();
+      if(r.width<40||r.height<80)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      cssW=r.width;cssH=r.height;
+      canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      const g = ctx.createLinearGradient(0,0,rect.width,rect.height);
-      g.addColorStop(0,'#b9b9b9'); g.addColorStop(.22,'#777'); g.addColorStop(.48,'#c5c5c5');
-      g.addColorStop(.72,'#666'); g.addColorStop(1,'#a5a5a5');
-      ctx.globalCompositeOperation='source-over'; ctx.fillStyle=g; ctx.fillRect(0,0,rect.width,rect.height);
-      for(let y=0;y<rect.height;y+=5){
-        ctx.fillStyle=y%10===0?'rgba(255,255,255,.18)':'rgba(0,0,0,.10)';
-        ctx.fillRect(0,y,rect.width,1);
-      }
-      ctx.fillStyle='rgba(255,255,255,.13)';ctx.fillRect(0,0,rect.width,rect.height);
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
-      ctx.font='600 15px Georgia,serif';ctx.fillText('SCRATCH TO REVEAL',rect.width/2,rect.height/2-12);
-      ctx.font='11px Georgia,serif';ctx.fillText('141  ·  A MEMORY',rect.width/2,rect.height/2+14);
-    };
-    const point = e => {
-      const r=canvas.getBoundingClientRect();
-      return {x:e.clientX-r.left,y:e.clientY-r.top};
-    };
-    const erase = p => {
-      ctx.globalCompositeOperation='destination-out';
-      ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=42;
-      if(last){ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
-      else {ctx.beginPath();ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.fill();}
-      last=p;
-    };
-    const down=e=>{
-      if(revealed)return;
-      drawing=true;last=null;
-      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-      erase(point(e));
-    };
-    const move=e=>{if(!drawing||revealed)return;erase(point(e));};
-    const up=()=>{drawing=false;last=null;};
-    canvas.addEventListener('pointerdown',down);
-    canvas.addEventListener('pointermove',move);
-    canvas.addEventListener('pointerup',up);
-    canvas.addEventListener('pointercancel',up);
-    canvas.addEventListener('lostpointercapture',up);
-    canvas.dataset.ready='1';
-    const observer=new ResizeObserver(paint);observer.observe(card);
-    requestAnimationFrame(paint);
-    canvas._reveal=()=>{revealed=true;canvas.classList.add('is-cleared');};
-    // Reveal after a meaningful amount of foil has been scratched away.
-    let checking=false;
-    const check=()=>{
-      if(checking||revealed)return;checking=true;
-      requestAnimationFrame(()=>{
-        checking=false;
-        try{
-          const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-          let clear=0;const total=Math.max(1,data.length/4);
-          for(let i=3;i<data.length;i+=32) if(data[i]===0) clear++;
-          if(clear/(total/8)>.38){revealed=true;canvas.classList.add('is-cleared');}
-        }catch(_){}
-      });
-    };
-    canvas.addEventListener('pointerup',check);
+      const g=ctx.createLinearGradient(0,0,cssW,cssH);
+      g.addColorStop(0,'#bdbdbd');g.addColorStop(.25,'#777');g.addColorStop(.5,'#d0d0d0');g.addColorStop(.75,'#777');g.addColorStop(1,'#aaa');
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,cssW,cssH);
+      for(let y=0;y<cssH;y+=4){ctx.fillStyle=y%8===0?'rgba(255,255,255,.20)':'rgba(0,0,0,.10)';ctx.fillRect(0,y,cssW,1);}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#333';ctx.shadowBlur=3;
+      ctx.font='600 15px Georgia,serif';ctx.fillText('SCRATCH TO REVEAL',cssW/2,cssH/2-12);
+      ctx.font='11px Georgia,serif';ctx.fillText('141  ·  A MEMORY',cssW/2,cssH/2+13);ctx.shadowBlur=0;
+    }
+    function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+    function erase(p){
+      ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=44;
+      ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);}else{ctx.arc(p.x,p.y,22,0,Math.PI*2);}ctx.stroke();last=p;
+    }
+    function reveal(){if(cleared)return;cleared=true;canvas.classList.add('is-cleared');}
+    canvas.addEventListener('pointerdown',e=>{if(cleared)return;drawing=true;last=null;try{canvas.setPointerCapture(e.pointerId);}catch(_){}erase(pos(e));});
+    canvas.addEventListener('pointermove',e=>{if(drawing&&!cleared)erase(pos(e));});
+    const stop=()=>{drawing=false;last=null;};
+    canvas.addEventListener('pointerup',()=>{stop();if(cleared)return;try{
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let transparent=0,sampled=0;for(let i=3;i<data.length;i+=64){sampled++;if(data[i]<32)transparent++;}
+      if(sampled&&transparent/sampled>.30)reveal();
+    }catch(_){}});
+    canvas.addEventListener('pointercancel',stop);
+    canvas.addEventListener('lostpointercapture',stop);
+    resize();
+    // A second layout pass handles mobile browsers that report zero dimensions on first paint.
+    requestAnimationFrame(resize);
+    window.addEventListener('resize',resize,{passive:true});
   }
-  cards.forEach(mount);
-  updateCount();
+  cards.forEach(init);update();requestAnimationFrame(update);
 })();

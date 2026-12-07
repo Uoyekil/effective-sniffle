@@ -1169,3 +1169,21 @@ html,body,.app{background:#030303!important;color:#f2e8d3}
 @media(max-height:680px){
   .gallery-rebuilt{top:calc(env(safe-area-inset-top) + 148px)!important;bottom:68px!important}
 }
+
+/* PHOTO WALL HOTFIX: prevent white canvas fallback and keep the photo artwork visible. */
+.memories .gallery-rebuilt{top:calc(env(safe-area-inset-top) + 190px)!important;bottom:84px!important}
+.memories .gallery-card{background:#17130d!important;position:relative!important}
+.memories .gallery-photo{z-index:1!important;background:linear-gradient(160deg,#8f8066 0%,#514632 44%,#17130d 100%)!important}
+.memories .gallery-photo:before{z-index:0!important}
+.memories .gallery-photo:after{z-index:0!important}
+.memories .gallery-number,.memories .gallery-name,.memories .gallery-caption{z-index:2!important}
+.memories canvas.gallery-scratch{
+  position:absolute!important;inset:0!important;z-index:5!important;
+  width:100%!important;height:100%!important;display:block!important;
+  background:transparent!important;background-color:transparent!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  mix-blend-mode:normal!important;filter:none!important;
+}
+.memories canvas.gallery-scratch.is-cleared{opacity:0!important;pointer-events:none!important}
+.memories .memories-title{top:calc(env(safe-area-inset-top) + 64px)!important}
+.memories .memories-title h2{display:block!important;white-space:normal!important}

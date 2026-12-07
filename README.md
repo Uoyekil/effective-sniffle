@@ -1,48 +1,37 @@
 # 留给时间的信 — mobile-first private memory site
 
-A native HTML/CSS/JavaScript UI prototype. No framework or build step is required.
+A native HTML/CSS/JavaScript prototype. No framework or build step is required.
 
 ## Preview
 
-Run a local static server from this folder, for example:
+Run a static server from this folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000` on a phone or in a mobile browser emulator.
+Open `http://localhost:8000` on a phone or desktop browser.
 
-## Included
+## Current rebuild
 
-- Mist opening integrated from `eveninwinter/mist`: WebGL water refraction, fog-clearing gestures, ripple response, and progressive quote reveal. The upstream photo and font assets are loaded from the original GitHub repository.
-- Envelope opening transition into a near-full-screen letter sheet with three-page controls.
-- Horizontal filmstrip gallery with tap-to-enlarge lightbox.
-- Minimal vinyl player interface (visual-only until an audio file is supplied).
-- Fixed bottom film-inspired navigation across all four views.
+- **照片页已重新搭建**：取消相册/翻页结构，改为独立横向滑动的相纸卡片。
+- **刮开显影**：每张相纸有独立的灰色磨砂覆盖层；竖向滑动/鼠标擦动可刮开，横向滑动用于切换照片。刮开一定面积后自动完整显影。
+- **占位图**：目前仍是灰度示意画面，不包含用户的真实照片；可替换 `.photo-under` 的占位背景/内容。
+- **生日蛋糕**：根据用户提供的 R 代码思路，以 Canvas 绘制双层 3D 旋转粒子蛋糕、奶油边、装饰点、底盘、七根蜡烛和火焰闪烁；可通过“吹灭蜡烛”按钮熄灭火焰。
+- **整体风格**：黑金底色与暖粉/奶油色蛋糕粒子，保留轻量花瓣效果。
+- **导航**：最后一项使用生日蛋糕造型图标。
+
+## Project files
+
+- `index.html` — page structure and navigation
+- `styles.css` — responsive layout and visual styling
+- `app.js` — page transitions, letter interaction, scratch-to-reveal photo rail, particle cake animation
+- `mist-quotes.js` — opening-screen quote data
 
 ## Customization
 
-Replace the sample letter copy in `app.js`, swap the four CSS photo-art placeholders for real photographs when ready, and connect an audio file to the player when desired. No personal content has been inserted.
+Replace the photo placeholders in the `.photo-under` elements with real image elements or background images when ready. The letter copy is in `app.js`. The cake's particle palette and geometry are in the `renderParticleCake` function.
 
-## Note on the `eveninwinter/mist` reference
+## Third-party notice
 
-The opening now loads the original `MistSplash/splash.js`, `splash.css`-equivalent styling, quote module, photo, and fonts from `eveninwinter/mist` on GitHub. This means the splash requires an internet connection and the upstream paths to remain available. The repository uses a custom noncommercial-use license (not MIT): keep the license/notices when sharing, and obtain separate written permission before any commercial use. The rest of this site remains your original prototype code.
-
-## Memories 相册交互
-照片页已改为立体相册封面与双页剪贴簿布局：点击封面打开相册，使用左右箭头翻页，点击内页照片可打开大图查看。当前照片画面为视觉占位，后续可替换为自己的照片与说明文字。
-
-
-## 2026-12 grayscale revision
-
-- Updated the site-wide palette to a restrained black, white, and gray system.
-- Kept the scrapbook album layout, page-turn interaction, and photo lightbox intact.
-- Added a low-density grayscale falling-petal layer that is visible only on the Memories page, respects reduced-motion settings, and is reduced on small screens.
-- Refined the envelope's two-sided 3D turn and flap-opening timing. The front and back are separate faces rather than a mirrored front graphic.
-
-
-## 2026-12 black & gold / scratch-to-reveal revision
-
-- Replaced the washed grayscale look with a true black-and-gold palette and warmer metallic accents.
-- Tightened the mobile Memories title and album layout to prevent the title and cover from colliding.
-- Added a touch/mouse Canvas scratch coating to the scrapbook photo frames. Scratch approximately 43% of the surface to clear the foil automatically.
-- The current album still contains illustrative placeholder art, not personal photographs. Replace each `.photo-placeholder` background with an actual image (or provide the photographs) to reveal real photos under the foil.
+The opening screen loads the original `MistSplash/splash.js`, photo, and related assets from `eveninwinter/mist` on GitHub and therefore requires an internet connection for that effect. Keep `LICENSE-MIST.txt` and `THIRD-PARTY-NOTICES.md` when sharing. The upstream project has a custom noncommercial-use license; obtain separate written permission before commercial use.

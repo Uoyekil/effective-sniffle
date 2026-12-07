@@ -35,3 +35,8 @@ Replace the photo placeholders in the `.photo-under` elements with real image el
 ## Third-party notice
 
 The opening screen loads the original `MistSplash/splash.js`, photo, and related assets from `eveninwinter/mist` on GitHub and therefore requires an internet connection for that effect. Keep `LICENSE-MIST.txt` and `THIRD-PARTY-NOTICES.md` when sharing. The upstream project has a custom noncommercial-use license; obtain separate written permission before commercial use.
+
+
+## Photo wall rewrite deployment
+
+This archive is packaged with `index.html`, `styles.css`, `app.js`, and the other site files at the ZIP root. Extract the archive, then replace the matching files at the root of the GitHub Pages publishing branch (do not upload the ZIP file itself and do not nest the files inside another folder). The photo wall has been rebuilt as an isolated horizontal swipe rail with a scratch-to-reveal silver canvas layer. Other pages and the existing black-and-gold cake styling are retained.

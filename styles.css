@@ -1061,3 +1061,93 @@ html,body,.app{background:#030303!important;color:#f2e8d3}
   user-select:none!important;
   -webkit-user-select:none!important;
 }
+
+
+/* FIX 2026-12: give the horizontal reveal rail and its cards real vertical space.
+   Earlier album/film styles remain for legacy sections, so these scoped rules win. */
+.memories{
+  position:relative!important;
+  overflow:hidden!important;
+}
+.memories #photoRail.photo-rail{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:32%!important;
+  bottom:auto!important;
+  height:clamp(260px, 50vh, 450px)!important;
+  min-height:260px!important;
+  max-height:450px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:16px!important;
+  padding:12px max(12vw, 28px) 20px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  scroll-snap-type:x mandatory!important;
+  scroll-padding-inline:max(12vw, 28px)!important;
+  overscroll-behavior-x:contain!important;
+  scrollbar-width:none!important;
+  z-index:3!important;
+}
+.memories #photoRail.photo-rail::-webkit-scrollbar{display:none!important}
+.memories #photoRail.photo-rail > .reveal-card{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 min(76vw, 330px)!important;
+  width:min(76vw, 330px)!important;
+  height:clamp(230px, 46vh, 420px)!important;
+  min-height:230px!important;
+  max-height:420px!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.memories #photoRail.photo-rail > .reveal-card > .photo-under,
+.memories #photoRail.photo-rail > .reveal-card > .scratch-foil{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+.memories #photoRail.photo-rail > .reveal-card > .scratch-foil{
+  display:block!important;
+  max-width:none!important;
+  z-index:6!important;
+  touch-action:pan-x!important;
+}
+.memories .rail-footer{
+  z-index:8!important;
+}
+@media(max-width:600px){
+  .memories #photoRail.photo-rail{
+    top:31%!important;
+    height:clamp(250px, 49vh, 430px)!important;
+    min-height:250px!important;
+    padding:10px 12vw 18px!important;
+    gap:15px!important;
+  }
+  .memories #photoRail.photo-rail > .reveal-card{
+    flex-basis:76vw!important;
+    width:76vw!important;
+    height:clamp(230px, 45vh, 410px)!important;
+    min-height:230px!important;
+  }
+}
+@media(max-height:680px){
+  .memories #photoRail.photo-rail{
+    top:30%!important;
+    height:clamp(230px, 47vh, 340px)!important;
+    min-height:230px!important;
+  }
+  .memories #photoRail.photo-rail > .reveal-card{
+    height:clamp(210px, 42vh, 320px)!important;
+    min-height:210px!important;
+  }
+}

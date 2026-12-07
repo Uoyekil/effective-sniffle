@@ -310,3 +310,39 @@ document.querySelector('#cakePlay').addEventListener('click',async()=>{
 });
 window.addEventListener('pagehide',stopMelody);
 // Player controls are UI-only until the owner supplies an audio file.
+/* ==== 照片刮刮乐修复 ==== */
+.gallery-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-photo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #111;
+}
+
+.gallery-card > .gallery-scratch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  display: block;
+  touch-action: none;        /* 刮擦时不被页面滚动抢手势 */
+  cursor: crosshair;
+  transition: opacity .5s ease;
+}
+
+.gallery-card > .gallery-scratch.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 照片上叠的文字加一点投影，避免看不清 */
+.gallery-photo .gallery-number,
+.gallery-photo .gallery-name,
+.gallery-photo .gallery-caption {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .75);
+}

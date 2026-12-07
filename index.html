@@ -61,7 +61,13 @@
           <button class="candle" aria-label="吹灭第二根蜡烛"><i class="flame"></i><span></span></button>
           <button class="candle" aria-label="吹灭第三根蜡烛"><i class="flame"></i><span></span></button>
         </div>
-        <div class="cake-top"><i></i><i></i><i></i></div><div class="cake-layer cake-layer-top"></div><div class="cake-layer cake-layer-bottom"></div><div class="cake-plate"></div>
+        <div class="cake-top"><i></i><i></i><i></i></div>
+        <div class="cake-berries" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="cake-layer cake-layer-top"><span class="icing-drip"></span></div>
+        <div class="cake-layer cake-layer-bottom"><span class="icing-drip"></span></div>
+        <div class="cake-piping" aria-hidden="true"></div>
+        <div class="cake-plate"></div>
+        <div class="cake-topper" aria-hidden="true"><span>141</span><i></i></div>
       </div>
       <div class="track-info cake-message"><span class="track-kicker">A LITTLE CELEBRATION</span><h3>为这一刻，点亮一支蜡烛。</h3><p>MAKE A WISH · KEEP THE MUSIC</p></div>
       <div class="cake-actions"><button id="blowCandles" class="gold-action">吹灭蜡烛</button><button id="cakePlay" class="gold-action secondary">♫ 播放旋律</button></div>
@@ -69,7 +75,12 @@
       <div class="music-foot">A LITTLE MUSIC BOX OF OUR OWN</div>
     </section>
 
-    <nav class="bottom-nav" aria-label="主导航"><button class="nav-item selected" data-target="intro"><span class="nav-icon">◌</span><span>HOME</span></button><button class="nav-item" data-target="letter"><span class="nav-icon">✉</span><span>LETTER</span></button><button class="nav-item" data-target="memories"><span class="nav-icon">▧</span><span>PHOTOS</span></button><button class="nav-item" data-target="music"><span class="nav-icon">♫</span><span>MUSIC</span></button></nav>
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item selected" data-target="intro"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/></svg></span><span>HOME</span></button>
+      <button class="nav-item" data-target="letter"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/></svg></span><span>LETTER</span></button>
+      <button class="nav-item" data-target="memories"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><circle cx="8.5" cy="8" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></span><span>PHOTOS</span></button>
+      <button class="nav-item" data-target="music"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16v8H4z"/><path d="M4 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M8 12V8m4 4V6m4 6V8"/><path d="M7.2 6.2c-.8-1 .8-1.5 0-2.4m5 0c-.8-1 .8-1.5 0-2.4m5 4.8c-.8-1 .8-1.5 0-2.4"/></svg></span><span>CELEBRATE</span></button>
+    </nav>
   </main>
   <script src="mist-quotes.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/splash.js"></script>

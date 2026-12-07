@@ -47,47 +47,116 @@ const letterPages=[
   `<p class="paper-date">UNTIL WE MEET AGAIN</p><h2>最后一页：</h2><p>如果有一天我们再次翻开这封信，希望仍能记得此刻的心情。</p><p>时间会往前走，而这里会替我们留住一点点从前。</p><p class="paper-sign">珍重<br><span>— 141</span></p>`
 ];let pageNo=0;function renderLetter(){document.querySelector('#paperContent').innerHTML=letterPages[pageNo];document.querySelector('#pageCount').textContent=`0${pageNo+1} / 03`;document.querySelector('#prevPage').disabled=pageNo===0;document.querySelector('#nextPage').disabled=pageNo===2;}
 document.querySelector('#prevPage').addEventListener('click',()=>{pageNo=Math.max(0,pageNo-1);renderLetter()});document.querySelector('#nextPage').addEventListener('click',()=>{pageNo=Math.min(2,pageNo+1);renderLetter()});renderLetter();
-// Horizontal scratch-to-reveal photo rail. Each card owns its canvas, so resizing
-// or scrolling one card never changes another card's reveal state.
+// Robust horizontal photo rail + scratch reveal.
+// Initialize after the page is visible so mobile browsers report real canvas dimensions.
 const photoRail=document.querySelector('.photo-rail');
 const photoCards=[...document.querySelectorAll('.reveal-card')];
 const photoCounter=document.querySelector('#photoCounter');
-function mountScratch(card,index){
+const photoLightbox=document.querySelector('#photoLightbox');
+const scratchStates=new WeakMap();
+
+function mountScratch(card){
   const canvas=card.querySelector('.scratch-foil');
+  if(!canvas || scratchStates.has(canvas)) return;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  let drawing=false,last=null,revealed=false,ready=false;
+  const state={ctx,ready:false,revealed:false,drawing:false,mode:null,last:null,width:0,height:0};
+  scratchStates.set(canvas,state);
+
   function paint(){
+    if(state.revealed)return;
     const rect=card.getBoundingClientRect();
-    if(rect.width<2||rect.height<2)return;
-    const dpr=Math.min(devicePixelRatio||1,2);
-    canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+    if(rect.width<40 || rect.height<100)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+    if(canvas.width===w && canvas.height===h && state.ready)return;
+    // Preserve the existing erased mask when the browser only changes CSS size slightly.
+    const old=state.ready?document.createElement('canvas'):null;
+    if(old){old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);}
+    canvas.width=w;canvas.height=h;
     canvas.style.width='100%';canvas.style.height='100%';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const w=rect.width,h=rect.height;
-    const g=ctx.createLinearGradient(0,0,w,h);
-    g.addColorStop(0,'#55585b');g.addColorStop(.22,'#a2a4a5');g.addColorStop(.48,'#686b6e');g.addColorStop(.72,'#b5b6b6');g.addColorStop(1,'#55575a');
-    ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    // restrained brushed-metal grain
-    for(let y=0;y<h;y+=3){ctx.fillStyle=y%6?'rgba(255,255,255,.035)':'rgba(0,0,0,.045)';ctx.fillRect(0,y,w,1)}
-    const shine=ctx.createLinearGradient(0,0,w,0);shine.addColorStop(0,'rgba(255,255,255,.02)');shine.addColorStop(.5,'rgba(255,255,255,.18)');shine.addColorStop(1,'rgba(255,255,255,.02)');ctx.fillStyle=shine;ctx.fillRect(0,0,w,h);
-    ctx.textAlign='center';ctx.fillStyle='rgba(248,239,218,.96)';ctx.font='600 10px Georgia,serif';ctx.letterSpacing='2px';ctx.fillText('SCRATCH TO REVEAL',w/2,h*.49);
-    ctx.fillStyle='rgba(255,255,255,.72)';ctx.font='9px Georgia,serif';ctx.fillText('141  ·  A MEMORY',w/2,h*.49+20);
-    ready=true;
+    const cw=rect.width,ch=rect.height;
+    const g=ctx.createLinearGradient(0,0,cw,ch);
+    g.addColorStop(0,'#353535');g.addColorStop(.24,'#777');g.addColorStop(.48,'#454545');g.addColorStop(.72,'#898989');g.addColorStop(1,'#292929');
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+    for(let y=0;y<ch;y+=3){ctx.fillStyle=y%6?'rgba(255,255,255,.035)':'rgba(0,0,0,.07)';ctx.fillRect(0,y,cw,1)}
+    const shine=ctx.createLinearGradient(0,0,cw,0);
+    shine.addColorStop(0,'rgba(255,255,255,.02)');shine.addColorStop(.5,'rgba(255,255,255,.15)');shine.addColorStop(1,'rgba(255,255,255,.02)');
+    ctx.fillStyle=shine;ctx.fillRect(0,0,cw,ch);
+    ctx.textAlign='center';ctx.fillStyle='rgba(239,220,177,.96)';ctx.font='600 11px Georgia,serif';
+    ctx.fillText('SCRATCH TO REVEAL',cw/2,ch*.48);
+    ctx.fillStyle='rgba(255,255,255,.68)';ctx.font='9px Georgia,serif';
+    ctx.fillText('141  ·  A MEMORY',cw/2,ch*.48+21);
+    if(old){ctx.globalCompositeOperation='destination-out';ctx.drawImage(old,0,0,old.width/dpr,old.height/dpr);ctx.globalCompositeOperation='source-over';}
+    state.ready=true;state.width=w;state.height=h;
   }
-  function erase(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(34,r.width*.17);ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(x,y)}else{ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1)}ctx.stroke();last={x,y};}
-  function revealProgress(){const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;let n=0,total=0;for(let i=3;i<d.length;i+=64){total++;if(d[i]<20)n++}return n/total}
-  canvas.addEventListener('pointerdown',e=>{if(revealed||!ready)return;e.preventDefault();drawing=true;last=null;canvas.setPointerCapture(e.pointerId);erase(e)});
-  canvas.addEventListener('pointermove',e=>{if(drawing&&!revealed)erase(e)});
-  function end(){if(!drawing)return;drawing=false;last=null;if(revealProgress()>.38){revealed=true;canvas.classList.add('is-revealed');setTimeout(()=>canvas.remove(),550)}}
-  canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
+  function erase(x,y){
+    ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=Math.max(38,card.clientWidth*.16);ctx.beginPath();
+    if(state.last){ctx.moveTo(state.last.x,state.last.y);ctx.lineTo(x,y)}else{ctx.arc(x,y,ctx.lineWidth/2,0,Math.PI*2)}
+    ctx.stroke();state.last={x,y};
+  }
+  function progress(){
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;let clear=0,total=0;
+    for(let i=3;i<data.length;i+=64){total++;if(data[i]<24)clear++}
+    return clear/Math.max(1,total);
+  }
+  function finish(){
+    if(!state.drawing)return;
+    state.drawing=false;state.last=null;
+    if(state.mode==='scratch' && progress()>.32){
+      state.revealed=true;canvas.classList.add('is-revealed');
+      window.setTimeout(()=>canvas.remove(),600);
+    }
+    state.mode=null;
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(state.revealed||!state.ready)return;
+    state.drawing=true;state.mode='pending';state.startX=e.clientX;state.startY=e.clientY;state.startScroll=photoRail.scrollLeft;state.last=null;
+    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!state.drawing||state.revealed)return;
+    const dx=e.clientX-state.startX,dy=e.clientY-state.startY;
+    if(state.mode==='pending' && Math.hypot(dx,dy)>7){
+      // Horizontal swipes navigate the rail; vertical/diagonal rubbing scratches the card.
+      state.mode=Math.abs(dx)>Math.abs(dy)*1.15?'scroll':'scratch';
+    }
+    if(state.mode==='scroll'){photoRail.scrollLeft=state.startScroll-dx;return;}
+    if(state.mode==='scratch'){
+      const r=canvas.getBoundingClientRect();erase(e.clientX-r.left,e.clientY-r.top);
+    }
+  });
+  canvas.addEventListener('pointerup',finish);
+  canvas.addEventListener('pointercancel',finish);
+  canvas.addEventListener('lostpointercapture',finish);
   paint();
-  if('ResizeObserver'in window){const observer=new ResizeObserver(()=>{if(!revealed)paint()});observer.observe(card)}
+  if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{if(!state.drawing)paint()});ro.observe(card)}
+  card._mountScratch=paint;
 }
-photoCards.forEach(mountScratch);
-function updatePhotoCounter(){const center=photoRail.scrollLeft+photoRail.clientWidth/2;let nearest=0,dist=Infinity;photoCards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-center);if(d<dist){dist=d;nearest=i}});photoCounter.textContent=`0${nearest+1} / 0${photoCards.length}`}
-photoRail.addEventListener('scroll',()=>requestAnimationFrame(updatePhotoCounter),{passive:true});window.addEventListener('resize',updatePhotoCounter);updatePhotoCounter();
-const photoLightbox=document.querySelector('#photoLightbox');
-photoCards.forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('canvas'))return;if(card.querySelector('.scratch-foil'))return;document.querySelector('#photoLightboxCaption').textContent=card.dataset.caption;photoLightbox.classList.add('show')}));
+function initializePhotoRail(){
+  photoCards.forEach(card=>{mountScratch(card);card._mountScratch?.()});
+  updatePhotoCounter();
+}
+function updatePhotoCounter(){
+  if(!photoRail||!photoCounter)return;
+  const center=photoRail.scrollLeft+photoRail.clientWidth/2;
+  let nearest=0,dist=Infinity;
+  photoCards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-center);if(d<dist){dist=d;nearest=i}});
+  photoCounter.textContent=`0${nearest+1} / 0${photoCards.length}`;
+}
+photoRail.addEventListener('scroll',()=>requestAnimationFrame(updatePhotoCounter),{passive:true});
+window.addEventListener('resize',()=>requestAnimationFrame(initializePhotoRail));
+nav.filter(n=>n.dataset.target==='memories').forEach(n=>n.addEventListener('click',()=>requestAnimationFrame(()=>requestAnimationFrame(initializePhotoRail))));
+window.addEventListener('pageshow',()=>requestAnimationFrame(initializePhotoRail));
+initializePhotoRail();
+
+photoCards.forEach(card=>card.addEventListener('click',e=>{
+  if(e.target.closest('canvas'))return;
+  if(card.querySelector('.scratch-foil'))return;
+  document.querySelector('#photoLightboxCaption').textContent=card.dataset.caption;
+  photoLightbox.classList.add('show');
+}));
 document.querySelector('#photoLightboxClose').addEventListener('click',()=>photoLightbox.classList.remove('show'));
 photoLightbox.addEventListener('click',e=>{if(e.target===photoLightbox)photoLightbox.classList.remove('show')});
 

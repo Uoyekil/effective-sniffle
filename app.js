@@ -1,6 +1,6 @@
 const pages=[...document.querySelectorAll('.page')];
 const nav=[...document.querySelectorAll('.nav-item')];
-function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));nav.forEach(n=>n.classList.toggle('selected',n.dataset.target===name));window.mistSplashEnvironment?.({active:name==='intro'});}
+function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));nav.forEach(n=>n.classList.toggle('selected',n.dataset.target===name));window.mistSplashEnvironment?.({active:name==='intro'});window.siteMusic?.onPageChange(name);}
 nav.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.target)));
 // Light, low-density grayscale petals only appear while the Memories page is active.
 const memoriesPage=document.querySelector('.memories');

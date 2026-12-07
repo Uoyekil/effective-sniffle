@@ -1187,3 +1187,16 @@ html,body,.app{background:#030303!important;color:#f2e8d3}
 .memories canvas.gallery-scratch.is-cleared{opacity:0!important;pointer-events:none!important}
 .memories .memories-title{top:calc(env(safe-area-inset-top) + 64px)!important}
 .memories .memories-title h2{display:block!important;white-space:normal!important}
+
+/* Persistent soundtrack control */
+.site-music-toggle{
+  position:absolute!important;z-index:80!important;top:calc(env(safe-area-inset-top) + 10px)!important;
+  right:18px!important;display:flex!important;align-items:center!important;gap:7px!important;
+  padding:8px 12px!important;border:1px solid rgba(202,166,94,.55)!important;
+  border-radius:30px!important;background:rgba(8,7,5,.78)!important;
+  color:#e5cb91!important;font:10px Georgia,serif!important;letter-spacing:.08em!important;
+  box-shadow:0 3px 16px #0008!important;backdrop-filter:blur(8px)!important;
+}
+.site-music-toggle .music-toggle-icon{font-size:15px!important;line-height:1!important}
+.site-music-toggle.is-playing{border-color:rgba(229,203,145,.9)!important;color:#f5e6c4!important}
+.site-music-toggle:focus-visible{outline:2px solid #e5cb91!important;outline-offset:3px!important}

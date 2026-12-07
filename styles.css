@@ -1049,207 +1049,123 @@ html,body,.app{background:#030303!important;color:#f2e8d3}
 .cake-glow{z-index:0!important}
 
 
-/* =========================================================
-   PHOTO WALL V2 — isolated layout, independent from legacy album CSS
-   ========================================================= */
-#app .page.memories {
-  background: radial-gradient(ellipse at 50% 25%, #1c160c 0%, #090806 54%, #020202 100%) !important;
-  overflow: hidden !important;
+/* FINAL PHOTO WALL LAYOUT FIX
+   Use a definite rail height and definite card height. Earlier revisions mixed
+   top/bottom positioning with height/min-height rules across several media queries. */
+.memories .photo-rail{
+  position:absolute!important;
+  left:0!important;right:0!important;
+  top:29%!important;bottom:auto!important;
+  height:54%!important;min-height:0!important;max-height:none!important;
+  display:flex!important;flex-direction:row!important;
+  align-items:stretch!important;align-content:stretch!important;
+  gap:16px!important;
+  padding:0 12vw!important;margin:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;
+  scroll-padding-inline:12vw!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain!important;
+  touch-action:pan-x!important;
+  scrollbar-width:none!important;
+  z-index:3!important;
 }
-#app .page.memories > .page-heading {
-  position: absolute !important;
-  top: calc(env(safe-area-inset-top) + 14px) !important;
-  left: 22px !important;
-  right: 22px !important;
-  z-index: 30 !important;
+.memories .photo-rail::-webkit-scrollbar{display:none!important}
+.memories .photo-rail>.reveal-card{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 76vw!important;
+  width:76vw!important;
+  height:100%!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;
+  align-self:stretch!important;
+  overflow:hidden!important;
+  scroll-snap-align:center!important;
 }
-#photoWallV2 {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  isolation: isolate !important;
-  pointer-events: none !important;
+.memories .photo-rail>.reveal-card>.photo-under{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
 }
-#photoWallV2 .pw-title {
-  position: absolute !important;
-  top: calc(env(safe-area-inset-top) + 66px) !important;
-  left: 14px !important;
-  right: 14px !important;
-  margin: 0 !important;
-  z-index: 5 !important;
-  text-align: center !important;
-  pointer-events: none !important;
+.memories .photo-rail>.reveal-card>.scratch-foil{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;display:block!important;
+  z-index:6!important;touch-action:pan-x!important;
 }
-#photoWallV2 .pw-title .script-label {
-  margin: 0 0 5px !important;
-  color: #c9a660 !important;
-  font-size: 14px !important;
-  letter-spacing: .14em !important;
+.memories .rail-footer{bottom:14px!important;z-index:8!important}
+@media(max-height:680px){
+  .memories .photo-rail{top:28%!important;height:53%!important}
 }
-#photoWallV2 .pw-title h2 {
-  margin: 0 0 6px !important;
-  color: #f4e8ce !important;
-  font-size: 21px !important;
-  line-height: 1.4 !important;
-  letter-spacing: .13em !important;
-  font-weight: 400 !important;
+
+
+/* ===== PHOTO WALL — CLEAN, SELF-CONTAINED REBUILD ===== */
+.memories{
+  position:absolute!important;isolation:isolate!important;overflow:hidden!important;
+  background:radial-gradient(ellipse at 50% 28%,#21190d 0%,#0b0906 55%,#020202 100%)!important;
 }
-#photoWallV2 .pw-title > p:last-child {
-  margin: 0 !important;
-  color: #b7a078 !important;
-  font-size: 10px !important;
-  letter-spacing: .04em !important;
+.memories .page-heading{position:absolute!important;top:calc(env(safe-area-inset-top) + 18px)!important;left:25px!important;right:25px!important;z-index:5!important;color:#c4a66b!important}
+.memories .memories-title{
+  position:absolute!important;top:calc(env(safe-area-inset-top) + 58px)!important;
+  left:16px!important;right:16px!important;margin:0!important;text-align:center!important;z-index:5!important;
 }
-#photoWallV2 .pw-viewport {
-  position: absolute !important;
-  top: 27% !important;
-  bottom: 72px !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 240px !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  z-index: 10 !important;
-  pointer-events: auto !important;
-  touch-action: none !important;
+.memories .memories-title .script-label{font-size:15px!important;color:#c9a65d!important;margin:0 0 5px!important}
+.memories .memories-title h2{font-size:21px!important;line-height:1.45!important;letter-spacing:.13em!important;margin:0 0 5px!important;color:#f4e8ce!important}
+.memories .memories-title>p:last-child{font-size:10px!important;line-height:1.7!important;margin:0!important;color:#b9a987!important}
+.gallery-rebuilt{
+  position:absolute!important;left:0!important;right:0!important;
+  top:calc(env(safe-area-inset-top) + 166px)!important;
+  bottom:76px!important;overflow:hidden!important;z-index:2!important;
 }
-#photoWallV2 .pw-track {
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center !important;
-  gap: 18px !important;
-  width: max-content !important;
-  height: 100% !important;
-  padding: 0 12vw !important;
-  margin: 0 !important;
-  transform: none !important;
+.gallery-track{
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;
+  gap:15px!important;width:100%!important;height:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:0 12vw!important;margin:0!important;
+  scroll-snap-type:x mandatory!important;scroll-padding-inline:12vw!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+  scrollbar-width:none!important;
 }
-#photoWallV2 .pw-card {
-  position: relative !important;
-  display: block !important;
-  flex: 0 0 76vw !important;
-  width: 76vw !important;
-  max-width: 360px !important;
-  min-width: 230px !important;
-  height: min(50vh, 470px) !important;
-  min-height: 250px !important;
-  max-height: 470px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  border: 1px solid #c5a15f !important;
-  border-radius: 4px !important;
-  background: #17130d !important;
-  box-shadow: 0 18px 46px #000d, 0 0 0 1px #d8b66b22 !important;
-  scroll-snap-align: center !important;
-  isolation: isolate !important;
+.gallery-track::-webkit-scrollbar{display:none!important}
+.gallery-card{
+  position:relative!important;display:block!important;flex:0 0 76vw!important;
+  width:76vw!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;overflow:hidden!important;isolation:isolate!important;
+  border:1px solid rgba(214,180,112,.65)!important;border-radius:2px!important;
+  background:#17130d!important;box-shadow:0 12px 34px #000b,0 0 22px #b58b4520!important;
+  scroll-snap-align:center!important;
 }
-#photoWallV2 .pw-photo {
-  position: absolute !important;
-  inset: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: hidden !important;
-  color: #f5ead4 !important;
-  filter: grayscale(1) !important;
+.gallery-photo{
+  position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;overflow:hidden!important;
+  color:#f5e8cb!important;text-align:center!important;
 }
-#photoWallV2 .pw-photo::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: 0 !important;
-  background: radial-gradient(ellipse at 50% 25%, #d9d9d9 0%, #999 43%, #333 100%) !important;
+.gallery-photo:before,.gallery-photo:after{content:"";position:absolute;pointer-events:none}
+.gallery-photo:before{inset:0;background:linear-gradient(160deg,#b3a58a 0%,#5c5548 38%,#26231e 70%,#0e0d0b 100%)}
+.gallery-photo:after{left:-10%;right:-10%;bottom:-2%;height:48%;background:linear-gradient(160deg,#8f8066,#423a2c 55%,#17130d);clip-path:polygon(0 54%,20% 10%,42% 56%,64% 0,100% 55%,100% 100%,0 100%)}
+.scene-two:before{background:linear-gradient(145deg,#b8a78a 0%,#82745e 42%,#373025 75%,#100d08 100%)}
+.scene-two:after{height:55%;clip-path:polygon(0 44%,25% 0,49% 48%,72% 12%,100% 55%,100% 100%,0 100%)}
+.scene-three:before{background:radial-gradient(ellipse at 50% 22%,#d0c1a3,#87775c 48%,#211a10 100%)}
+.scene-four:before{background:linear-gradient(180deg,#b5a17b 0%,#6b5a3c 45%,#19140c 100%)}
+.gallery-number,.gallery-name,.gallery-caption{position:relative;z-index:2;text-shadow:0 2px 12px #000b}
+.gallery-number{font:300 54px Georgia,serif;letter-spacing:.08em;color:#fff0d0}
+.gallery-name{font:10px Georgia,serif;letter-spacing:.24em;color:#f4e5c4;margin-top:12px}
+.gallery-caption{position:absolute!important;left:12px;right:12px;bottom:25px;font:12px 'Noto Serif SC',serif;color:#fff0d0}
+.gallery-scratch{
+  position:absolute!important;inset:0!important;z-index:4!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  touch-action:pan-x!important;cursor:crosshair!important;
 }
-#photoWallV2 .pw-photo::after {
-  content: "" !important;
-  position: absolute !important;
-  left: -8% !important;
-  right: -8% !important;
-  bottom: -2% !important;
-  height: 48% !important;
-  background: linear-gradient(160deg, #aaa, #555 58%, #252525) !important;
-  clip-path: polygon(0 58%, 23% 14%, 44% 58%, 66% 4%, 100% 57%, 100% 100%, 0 100%) !important;
+.gallery-scratch.is-cleared{opacity:0!important;transition:opacity .55s ease!important;pointer-events:none!important}
+.gallery-instruction{
+  position:absolute!important;left:20px!important;right:20px!important;bottom:15px!important;
+  z-index:6!important;display:flex!important;justify-content:space-between!important;gap:10px!important;
+  color:#c6a968!important;font:9px Georgia,serif!important;letter-spacing:.13em!important;
 }
-#photoWallV2 .pw-scene-two::before { background: linear-gradient(145deg,#dedede,#999 48%,#393939) !important; }
-#photoWallV2 .pw-scene-two::after { height: 54% !important; clip-path: polygon(0 46%,25% 0,48% 50%,70% 10%,100% 57%,100% 100%,0 100%) !important; }
-#photoWallV2 .pw-scene-three::before { background: radial-gradient(ellipse at 50% 22%,#e1e1e1,#888 55%,#383838) !important; }
-#photoWallV2 .pw-scene-four::before { background: linear-gradient(180deg,#ddd,#888 52%,#303030) !important; }
-#photoWallV2 .pw-photo-number,
-#photoWallV2 .pw-photo-name,
-#photoWallV2 .pw-caption {
-  position: relative !important;
-  z-index: 2 !important;
-  text-shadow: 0 2px 10px #000b !important;
+@media(max-width:600px){
+  .gallery-rebuilt{top:calc(env(safe-area-inset-top) + 164px)!important;bottom:73px!important}
+  .gallery-track{padding-inline:11vw!important;scroll-padding-inline:11vw!important;gap:14px!important}
+  .gallery-card{flex-basis:78vw!important;width:78vw!important}
+  .gallery-instruction{font-size:8px!important;letter-spacing:.09em!important}
 }
-#photoWallV2 .pw-photo-number { font: 300 48px Georgia,serif !important; letter-spacing: .1em !important; }
-#photoWallV2 .pw-photo-name { margin-top: 8px !important; font: 10px Georgia,serif !important; letter-spacing: .22em !important; }
-#photoWallV2 .pw-caption {
-  position: absolute !important;
-  bottom: 22px !important;
-  left: 12px !important;
-  right: 12px !important;
-  color: #f7ead0 !important;
-  text-align: center !important;
-  font: 12px 'Noto Serif SC',serif !important;
-}
-#photoWallV2 .pw-foil {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  z-index: 8 !important;
-  opacity: 1 !important;
-  cursor: crosshair !important;
-  pointer-events: auto !important;
-  touch-action: none !important;
-}
-#photoWallV2 .pw-foil.pw-cleared {
-  opacity: 0 !important;
-  transition: opacity .5s ease !important;
-  pointer-events: none !important;
-}
-#photoWallV2 .pw-hint {
-  position: absolute !important;
-  z-index: 9 !important;
-  top: 16px !important;
-  left: 0 !important;
-  right: 0 !important;
-  text-align: center !important;
-  color: #fff0c9 !important;
-  font: 10px Georgia,serif !important;
-  letter-spacing: .16em !important;
-  text-shadow: 0 1px 5px #000 !important;
-  pointer-events: none !important;
-}
-#photoWallV2 .pw-footer {
-  position: absolute !important;
-  left: 20px !important;
-  right: 20px !important;
-  bottom: calc(env(safe-area-inset-bottom) + 16px) !important;
-  z-index: 20 !important;
-  display: flex !important;
-  justify-content: space-between !important;
-  color: #c5a15f !important;
-  font: 9px Georgia,serif !important;
-  letter-spacing: .14em !important;
-  pointer-events: none !important;
-}
-@media (max-width: 600px) {
-  #photoWallV2 .pw-title { top: calc(env(safe-area-inset-top) + 62px) !important; }
-  #photoWallV2 .pw-viewport { top: 27% !important; bottom: 70px !important; }
-  #photoWallV2 .pw-track { gap: 15px !important; padding-inline: 12vw !important; }
-  #photoWallV2 .pw-card { flex-basis: 76vw !important; width: 76vw !important; height: min(49vh, 450px) !important; }
-}
-@media (max-height: 680px) {
-  #photoWallV2 .pw-title { top: calc(env(safe-area-inset-top) + 42px) !important; }
-  #photoWallV2 .pw-viewport { top: 29% !important; bottom: 66px !important; }
-  #photoWallV2 .pw-card { height: 45vh !important; min-height: 215px !important; }
+@media(max-height:680px){
+  .gallery-rebuilt{top:calc(env(safe-area-inset-top) + 148px)!important;bottom:68px!important}
 }

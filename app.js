@@ -47,195 +47,138 @@ const letterPages=[
   `<p class="paper-date">UNTIL WE MEET AGAIN</p><h2>最后一页：</h2><p>如果有一天我们再次翻开这封信，希望仍能记得此刻的心情。</p><p>时间会往前走，而这里会替我们留住一点点从前。</p><p class="paper-sign">珍重<br><span>— 141</span></p>`
 ];let pageNo=0;function renderLetter(){document.querySelector('#paperContent').innerHTML=letterPages[pageNo];document.querySelector('#pageCount').textContent=`0${pageNo+1} / 03`;document.querySelector('#prevPage').disabled=pageNo===0;document.querySelector('#nextPage').disabled=pageNo===2;}
 document.querySelector('#prevPage').addEventListener('click',()=>{pageNo=Math.max(0,pageNo-1);renderLetter()});document.querySelector('#nextPage').addEventListener('click',()=>{pageNo=Math.min(2,pageNo+1);renderLetter()});renderLetter();
-// PHOTO WALL V2 — self-contained swipe + scratch interaction.
-(() => {
-  const root = document.getElementById('photoWallV2');
-  if (!root) return;
-  const viewport = root.querySelector('#photoRail');
-  const track = root.querySelector('.pw-track');
-  const cards = [...root.querySelectorAll('.pw-card')];
-  const counter = root.querySelector('#photoCounter');
-  if (!viewport || !track || !cards.length) return;
+// PHOTO WALL REBUILD — independent of page-load timing and mobile canvas quirks.
+const photoRail=document.getElementById('photoRail');
+const photoCards=[...document.querySelectorAll('.reveal-card')];
+const photoCounter=document.getElementById('photoCounter');
+const scratchStates=new WeakMap();
 
-  let currentIndex = 0;
-  const states = new WeakMap();
+function mountScratch(card){
+  const canvas=card.querySelector('.scratch-foil');
+  if(!canvas || scratchStates.has(canvas)) return;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  if(!ctx) return;
+  const state={ctx,ready:false,drawing:false,mode:'',last:null,revealed:false};
+  scratchStates.set(canvas,state);
 
-  function paintFoil(card, canvas) {
-    const rect = card.getBoundingClientRect();
-    if (rect.width < 80 || rect.height < 120) return false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.round(rect.width * dpr);
-    const height = Math.round(rect.height * dpr);
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return false;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const w = rect.width, h = rect.height;
-    const silver = ctx.createLinearGradient(0, 0, w, h);
-    silver.addColorStop(0, '#c7c7c7');
-    silver.addColorStop(.22, '#777');
-    silver.addColorStop(.48, '#bcbcbc');
-    silver.addColorStop(.72, '#686868');
-    silver.addColorStop(1, '#aaa');
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = silver;
-    ctx.fillRect(0, 0, w, h);
-
-    for (let y = 0; y < h; y += 4) {
-      ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.08)';
-      ctx.fillRect(0, y, w, 1);
+  function paint(){
+    if(state.revealed) return;
+    const r=card.getBoundingClientRect();
+    if(r.width<80 || r.height<120) return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+    if(canvas.width===w && canvas.height===h && state.ready) return;
+    let previous=null;
+    if(state.ready){
+      previous=document.createElement('canvas');previous.width=canvas.width;previous.height=canvas.height;
+      previous.getContext('2d').drawImage(canvas,0,0);
     }
-    const shine = ctx.createLinearGradient(0, 0, w, 0);
-    shine.addColorStop(0, 'rgba(255,255,255,.05)');
-    shine.addColorStop(.5, 'rgba(255,255,255,.28)');
-    shine.addColorStop(1, 'rgba(255,255,255,.04)');
-    ctx.fillStyle = shine;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,246,222,.96)';
-    ctx.font = '600 11px Georgia, serif';
-    ctx.fillText('SCRATCH TO REVEAL', w / 2, h * .48);
-    ctx.fillStyle = 'rgba(255,255,255,.82)';
-    ctx.font = '9px Georgia, serif';
-    ctx.fillText('141  ·  A MEMORY', w / 2, h * .48 + 22);
-    return true;
+    canvas.width=w;canvas.height=h;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const g=ctx.createLinearGradient(0,0,r.width,r.height);
+    g.addColorStop(0,'#aaa');g.addColorStop(.18,'#555');g.addColorStop(.42,'#929292');
+    g.addColorStop(.68,'#444');g.addColorStop(1,'#777');
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,r.width,r.height);
+    for(let y=0;y<r.height;y+=4){
+      ctx.fillStyle=y%8===0?'rgba(255,255,255,.10)':'rgba(0,0,0,.08)';
+      ctx.fillRect(0,y,r.width,1);
+    }
+    const shine=ctx.createLinearGradient(0,0,r.width,0);
+    shine.addColorStop(0,'rgba(255,255,255,.02)');shine.addColorStop(.5,'rgba(255,255,255,.19)');shine.addColorStop(1,'rgba(255,255,255,.02)');
+    ctx.fillStyle=shine;ctx.fillRect(0,0,r.width,r.height);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(244,224,184,.96)';ctx.font='600 11px Georgia,serif';
+    ctx.fillText('SCRATCH TO REVEAL',r.width/2,r.height*.48);
+    ctx.fillStyle='rgba(255,255,255,.76)';ctx.font='9px Georgia,serif';
+    ctx.fillText('141  ·  A MEMORY',r.width/2,r.height*.48+22);
+    if(previous){
+      ctx.globalCompositeOperation='destination-out';
+      ctx.drawImage(previous,0,0,previous.width/dpr,previous.height/dpr);
+    }
+    ctx.globalCompositeOperation='source-over';state.ready=true;
   }
-
-  function updateCounter() {
-    const center = viewport.scrollLeft + viewport.clientWidth / 2;
-    let nearest = 0, minDistance = Infinity;
-    cards.forEach((card, index) => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = Math.abs(cardCenter - center);
-      if (distance < minDistance) { minDistance = distance; nearest = index; }
-    });
-    currentIndex = nearest;
-    if (counter) counter.textContent = `0${nearest + 1} / 0${cards.length}`;
+  function erase(x,y){
+    const radius=Math.max(22,card.clientWidth*.075);
+    ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=radius*2;ctx.beginPath();
+    if(state.last){ctx.moveTo(state.last.x,state.last.y);ctx.lineTo(x,y);}
+    else ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.stroke();state.last={x,y};ctx.globalCompositeOperation='source-over';
   }
-
-  cards.forEach(card => {
-    const canvas = card.querySelector('.pw-foil');
-    if (!canvas) return;
-    const state = { ready: false, drawing: false, mode: '', revealed: false, startX: 0, startY: 0, startScroll: 0, last: null };
-    states.set(canvas, state);
-
-    const draw = () => {
-      if (state.revealed) return;
-      state.ready = paintFoil(card, canvas);
-    };
-    const erase = (x, y) => {
-      const ctx = canvas.getContext('2d');
-      const rect = card.getBoundingClientRect();
-      const radius = Math.max(20, rect.width * .075);
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = radius * 2;
-      ctx.beginPath();
-      if (state.last) {
-        ctx.moveTo(state.last.x, state.last.y);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      } else {
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      state.last = { x, y };
-      ctx.globalCompositeOperation = 'source-over';
-    };
-    const scratchedEnough = () => {
-      const ctx = canvas.getContext('2d');
-      try {
-        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let transparent = 0, samples = 0;
-        for (let i = 3; i < data.length; i += 4 * 80) {
-          samples++;
-          if (data[i] < 32) transparent++;
-        }
-        return transparent / Math.max(1, samples) > .38;
-      } catch (_) { return false; }
-    };
-    const finish = () => {
-      if (!state.drawing) return;
-      state.drawing = false;
-      state.last = null;
-      if (state.mode === 'scratch' && scratchedEnough()) {
-        state.revealed = true;
-        canvas.classList.add('pw-cleared');
-        window.setTimeout(() => canvas.remove(), 520);
-      }
-      state.mode = '';
-    };
-
-    canvas.addEventListener('pointerdown', event => {
-      if (state.revealed || !state.ready) return;
-      state.drawing = true;
-      state.mode = 'pending';
-      state.startX = event.clientX;
-      state.startY = event.clientY;
-      state.startScroll = viewport.scrollLeft;
-      state.last = null;
-      try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
-      event.preventDefault();
-    });
-    canvas.addEventListener('pointermove', event => {
-      if (!state.drawing || state.revealed) return;
-      const dx = event.clientX - state.startX;
-      const dy = event.clientY - state.startY;
-      if (state.mode === 'pending' && Math.hypot(dx, dy) > 7) {
-        state.mode = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'swipe' : 'scratch';
-      }
-      if (state.mode === 'swipe') {
-        viewport.scrollLeft = state.startScroll - dx;
-      } else if (state.mode === 'scratch') {
-        const rect = canvas.getBoundingClientRect();
-        erase(event.clientX - rect.left, event.clientY - rect.top);
-      }
-      event.preventDefault();
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(name => canvas.addEventListener(name, finish));
-    draw();
-    if ('ResizeObserver' in window) {
-      const observer = new ResizeObserver(() => {
-        if (!state.drawing && !state.revealed) draw();
-      });
-      observer.observe(card);
+  function clearRatio(){
+    try{
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let clear=0,total=0;
+      for(let i=3;i<data.length;i+=96){total++;if(data[i]<32)clear++;}
+      return clear/Math.max(1,total);
+    }catch(_){return 0;}
+  }
+  function finish(){
+    if(!state.drawing)return;
+    state.drawing=false;state.last=null;
+    if(state.mode==='scratch' && clearRatio()>.34){
+      state.revealed=true;canvas.classList.add('is-revealed');
+      setTimeout(()=>{canvas.remove();},650);
+    }
+    state.mode='';
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(state.revealed||!state.ready)return;
+    state.drawing=true;state.mode='pending';state.startX=e.clientX;state.startY=e.clientY;
+    state.startScroll=photoRail.scrollLeft;state.last=null;
+    if(e.pointerType!=='touch'){try{canvas.setPointerCapture(e.pointerId)}catch(_){}}
+    if(e.pointerType==='touch') erase(e.offsetX,e.offsetY);
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!state.drawing||state.revealed)return;
+    const dx=e.clientX-state.startX,dy=e.clientY-state.startY;
+    if(state.mode==='pending' && Math.hypot(dx,dy)>6){
+      state.mode=Math.abs(dx)>Math.abs(dy)*1.18?'scroll':'scratch';
+    }
+    if(state.mode==='scroll'){
+      if(e.pointerType!=='touch')photoRail.scrollLeft=state.startScroll-dx;
+      return;
+    }
+    if(state.mode==='scratch'){
+      const r=canvas.getBoundingClientRect();erase(e.clientX-r.left,e.clientY-r.top);
     }
   });
-
-  viewport.addEventListener('scroll', () => requestAnimationFrame(updateCounter), { passive: true });
-  window.addEventListener('resize', () => {
-    cards.forEach(card => {
-      const canvas = card.querySelector('.pw-foil');
-      const state = canvas && states.get(canvas);
-      if (canvas && state && !state.revealed && !state.drawing) {
-        state.ready = paintFoil(card, canvas);
-      }
-    });
-    requestAnimationFrame(updateCounter);
+  canvas.addEventListener('pointerup',finish);
+  canvas.addEventListener('pointercancel',finish);
+  canvas.addEventListener('lostpointercapture',finish);
+  paint();
+  if('ResizeObserver'in window){
+    const ro=new ResizeObserver(()=>{if(!state.drawing)paint();});
+    ro.observe(card);
+  }
+}
+function updatePhotoCounter(){
+  if(!photoRail||!photoCounter)return;
+  const center=photoRail.scrollLeft+photoRail.clientWidth/2;
+  let closest=0,dist=Infinity;
+  photoCards.forEach((card,i)=>{
+    const d=Math.abs(card.offsetLeft+card.offsetWidth/2-center);
+    if(d<dist){dist=d;closest=i;}
   });
-  const activate = () => {
-    requestAnimationFrame(() => {
-      cards.forEach(card => {
-        const canvas = card.querySelector('.pw-foil');
-        const state = canvas && states.get(canvas);
-        if (canvas && state && !state.revealed && !state.drawing) {
-          state.ready = paintFoil(card, canvas);
-        }
-      });
-      updateCounter();
-    });
-  };
-  document.querySelectorAll('.nav-item[data-target="memories"]').forEach(button => button.addEventListener('click', activate));
-  window.addEventListener('pageshow', activate);
-  window.addEventListener('load', activate);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(activate);
-  activate();
-})();
+  photoCounter.textContent=`0${closest+1} / 0${photoCards.length}`;
+}
+function initializePhotoWall(){
+  if(!photoRail)return;
+  photoCards.forEach(mountScratch);
+  updatePhotoCounter();
+}
+if(photoRail){
+  photoRail.addEventListener('scroll',()=>requestAnimationFrame(updatePhotoCounter),{passive:true});
+  window.addEventListener('resize',()=>requestAnimationFrame(initializePhotoWall));
+  window.addEventListener('pageshow',()=>requestAnimationFrame(initializePhotoWall));
+  document.querySelectorAll('.nav-item[data-target="memories"]').forEach(btn=>{
+    btn.addEventListener('click',()=>{requestAnimationFrame(()=>requestAnimationFrame(initializePhotoWall));});
+  });
+  if(document.fonts?.ready)document.fonts.ready.then(()=>requestAnimationFrame(initializePhotoWall));
+  window.addEventListener('load',()=>requestAnimationFrame(initializePhotoWall));
+  initializePhotoWall();
+}
+
 // Cake interaction: tap flames or use the blow-out button. A small original
 // music-box phrase is synthesized locally; no external audio asset is required.
 const cakeScene=document.querySelector('#cakeScene');
@@ -253,7 +196,7 @@ const candles=[...document.querySelectorAll('.candle')];
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const points=[];
   const add=(x,y,z,color,size,type='cake',alpha=1)=>points.push({x,y,z,color,size,type,alpha});
-  const cakeColors=['#FFB6C1','#FFC0CB','#FFD1DC'];
+  const cakeColors=['#090909','#17130D','#292016'];
   // Lower tier, upper tier and their soft, stippled cake surfaces.
   for(let i=0;i<3000;i++){
     const y=-.52+rand()*.37,r=.52*Math.sqrt(rand()),t=rand()*Math.PI*2;
@@ -266,19 +209,19 @@ const candles=[...document.querySelectorAll('.candle')];
   // Cream piping around each tier.
   for(let i=0;i<1250;i++){
     const t=rand()*Math.PI*2, r=.52+.025*Math.sin(16*t);
-    add(r*Math.cos(t),-.15+.012*Math.cos(16*t),r*Math.sin(t),'#FFF0F5',1.6+rand()*1.1,'cream');
+    add(r*Math.cos(t),-.15+.012*Math.cos(16*t),r*Math.sin(t),rand()>.35?'#E7C77E':'#B88A3E',1.6+rand()*1.1,'cream');
   }
   for(let i=0;i<900;i++){
     const t=rand()*Math.PI*2,r=.33+.018*Math.sin(12*t);
-    add(r*Math.cos(t),.18+.01*Math.cos(12*t),r*Math.sin(t),'#FFF0F5',1.5+rand(),'cream');
+    add(r*Math.cos(t),.18+.01*Math.cos(12*t),r*Math.sin(t),rand()>.35?'#F1D99A':'#C79A4D',1.5+rand(),'cream');
   }
   // Plate.
   for(let i=0;i<1000;i++){
     const r=.75*Math.sqrt(rand()),t=rand()*Math.PI*2;
-    add(r*Math.cos(t),-.56+(rand()-.5)*.018,r*Math.sin(t),'#E0A899',.8+rand(),'plate',.9);
+    add(r*Math.cos(t),-.56+(rand()-.5)*.018,r*Math.sin(t),rand()>.5?'#D5AE63':'#60451F',.8+rand(),'plate',.9);
   }
   // Tiny pearls and berries around both tiers.
-  const decor=['#FF1493','#FF69B4','#FFFFFF','#FFD700'];
+  const decor=['#090909','#1B160D','#D7AE62','#F5D98F'];
   for(let i=0;i<620;i++){
     const upper=rand()>.52,t=rand()*Math.PI*2;
     const r=upper?.337:.528;
@@ -292,7 +235,7 @@ const candles=[...document.querySelectorAll('.candle')];
     candleCenters.push({x:cx,z:cz});
     for(let i=0;i<105;i++){
       const y=.18+rand()*.20;
-      add(cx+(rand()-.5)*.014,y,cz+(rand()-.5)*.014,'#FF1493',1.3+rand()*.8,'candle');
+      add(cx+(rand()-.5)*.014,y,cz+(rand()-.5)*.014,rand()>.48?'#D9B45F':'#17130D',1.3+rand()*.8,'candle');
     }
   }
   // Flame points are redrawn each frame so the flame can flicker and be blown out.

@@ -39,75 +39,41 @@
     </section>
 
     <section class="page memories" data-page="memories" aria-label="照片回忆">
-  <header class="page-heading">
-    <span class="eyebrow">02 / FRAGMENTS OF US</span>
-    <span class="tiny-mark">✳ 141</span>
-  </header>
-
-  <div class="pw-v2" id="photoWallV2">
-    <div class="pw-title">
-      <p class="script-label">little moments, forever</p>
-      <h2>把日子装订成册</h2>
-      <p>左右滑动浏览 · 轻轻刮开相纸，看看藏起来的回忆</p>
-    </div>
-
-    <div class="pw-viewport" id="photoRail" aria-label="横向滑动照片墙">
-      <div class="pw-track">
-        <article class="pw-card" data-caption="某个阳光很好的下午">
-          <div class="pw-photo pw-scene-one">
-            <span class="pw-photo-number">01</span>
-            <span class="pw-photo-name">A QUIET AFTERNOON</span>
-            <span class="pw-caption">把平凡的日子收藏起来</span>
-          </div>
-          <canvas class="pw-foil" aria-label="刮开银膜，查看照片"></canvas>
-          <span class="pw-hint">SCRATCH TO REVEAL</span>
-        </article>
-
-        <article class="pw-card" data-caption="路过时，刚好想起你">
-          <div class="pw-photo pw-scene-two">
-            <span class="pw-photo-number">02</span>
-            <span class="pw-photo-name">SOMEWHERE WITH YOU</span>
-            <span class="pw-caption">每一刻都值得记得</span>
-          </div>
-          <canvas class="pw-foil" aria-label="刮开银膜，查看照片"></canvas>
-          <span class="pw-hint">SCRATCH TO REVEAL</span>
-        </article>
-
-        <article class="pw-card" data-caption="不特别的一天，也很珍贵">
-          <div class="pw-photo pw-scene-three">
-            <span class="pw-photo-number">03</span>
-            <span class="pw-photo-name">LITTLE MOMENTS</span>
-            <span class="pw-caption">后来都成了闪光的回忆</span>
-          </div>
-          <canvas class="pw-foil" aria-label="刮开银膜，查看照片"></canvas>
-          <span class="pw-hint">SCRATCH TO REVEAL</span>
-        </article>
-
-        <article class="pw-card" data-caption="把晚风也一起收藏">
-          <div class="pw-photo pw-scene-four">
-            <span class="pw-photo-number">04</span>
-            <span class="pw-photo-name">ALWAYS, 141</span>
-            <span class="pw-caption">未完待续</span>
-          </div>
-          <canvas class="pw-foil" aria-label="刮开银膜，查看照片"></canvas>
-          <span class="pw-hint">SCRATCH TO REVEAL</span>
-        </article>
+      <header class="page-heading"><span class="eyebrow">02 / FRAGMENTS OF US</span><span class="tiny-mark">✳ 141</span></header>
+      <div class="memories-title">
+        <p class="script-label">little moments, forever</p>
+        <h2>把日子装订成册</h2>
+        <p>左右滑动浏览 · 轻轻刮开相纸，看看藏起来的回忆</p>
       </div>
-    </div>
-
-    <div class="pw-footer">
-      <span>← SWIPE · SCRATCH TO REVEAL →</span>
-      <span id="photoCounter">01 / 04</span>
-    </div>
-  </div>
-</section>
+      <div class="gallery-rebuilt" aria-label="横向滑动照片墙">
+        <div class="gallery-track" id="galleryTrack">
+          <article class="gallery-card" data-caption="某个阳光很好的下午">
+            <div class="gallery-photo scene-one"><span class="gallery-number">01</span><span class="gallery-name">A QUIET AFTERNOON</span><span class="gallery-caption">把平凡的日子收藏起来</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="路过时，刚好想起你">
+            <div class="gallery-photo scene-two"><span class="gallery-number">02</span><span class="gallery-name">SOMEWHERE WITH YOU</span><span class="gallery-caption">每一刻都值得记得</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="不特别的一天，也很珍贵">
+            <div class="gallery-photo scene-three"><span class="gallery-number">03</span><span class="gallery-name">LITTLE MOMENTS</span><span class="gallery-caption">后来都成了闪光的回忆</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+          <article class="gallery-card" data-caption="把晚风也一起收藏">
+            <div class="gallery-photo scene-four"><span class="gallery-number">04</span><span class="gallery-name">ALWAYS, 141</span><span class="gallery-caption">未完待续</span></div>
+            <canvas class="gallery-scratch" aria-label="上下滑动刮开照片"></canvas>
+          </article>
+        </div>
+      </div>
+      <div class="gallery-instruction"><span>← SWIPE TO BROWSE · SCRATCH TO REVEAL →</span><span id="galleryCount">01 / 04</span></div>
+    </section>
 
     <section class="page music" data-page="music" aria-label="音乐">
       <header class="page-heading"><span class="eyebrow">03 / A SONG TO KEEP</span><span class="tiny-mark">✳ 141</span></header>
       <div class="music-heading"><p class="script-label">press play, stay awhile</p><h2>把这一刻，留给旋律。</h2></div>
       <div class="cake-scene" id="cakeScene" aria-label="双层生日蛋糕与七根蜡烛">
         <div class="cake-glow"></div>
-        <canvas id="cakeParticles" class="cake-particle-canvas" aria-label="旋转的粉色粒子生日蛋糕"></canvas>
+        <canvas id="cakeParticles" class="cake-particle-canvas" aria-label="旋转的黑金色粒子生日蛋糕"></canvas>
         <div class="cake-orbit orbit-one"></div><div class="cake-orbit orbit-two"></div>
         <div class="cake-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="cake-candles" aria-label="七根可以点击吹灭的蜡烛">
@@ -142,6 +108,6 @@
   </main>
   <script src="mist-quotes.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/eveninwinter/mist@main/MistSplash/splash.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js"></script>\n  <script src="gallery.js"></script>
 </body>
 </html>

@@ -1047,3 +1047,17 @@ html,body,.app{background:#030303!important;color:#f2e8d3}
 .cake-scene>.cake-piping,.cake-scene>.cake-plate,.cake-scene>.cake-topper,
 .cake-scene>.cake-candles{display:none!important}
 .cake-glow{z-index:0!important}
+
+/* Mobile photo wall: keep horizontal swiping native while vertical strokes scratch the foil. */
+.memories .photo-rail{
+  flex-direction:row!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.memories .scratch-foil{
+  touch-action:pan-x!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}

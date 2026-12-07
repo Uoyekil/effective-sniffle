@@ -196,7 +196,7 @@ const candles=[...document.querySelectorAll('.candle')];
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const points=[];
   const add=(x,y,z,color,size,type='cake',alpha=1)=>points.push({x,y,z,color,size,type,alpha});
-  const cakeColors=['#FFB6C1','#FFC0CB','#FFD1DC'];
+  const cakeColors=['#080808','#17130d','#292013'];
   // Lower tier, upper tier and their soft, stippled cake surfaces.
   for(let i=0;i<3000;i++){
     const y=-.52+rand()*.37,r=.52*Math.sqrt(rand()),t=rand()*Math.PI*2;
@@ -209,19 +209,19 @@ const candles=[...document.querySelectorAll('.candle')];
   // Cream piping around each tier.
   for(let i=0;i<1250;i++){
     const t=rand()*Math.PI*2, r=.52+.025*Math.sin(16*t);
-    add(r*Math.cos(t),-.15+.012*Math.cos(16*t),r*Math.sin(t),'#FFF0F5',1.6+rand()*1.1,'cream');
+    add(r*Math.cos(t),-.15+.012*Math.cos(16*t),r*Math.sin(t),rand()>.35?'#E2BD70':'#B8893D',1.6+rand()*1.1,'cream');
   }
   for(let i=0;i<900;i++){
     const t=rand()*Math.PI*2,r=.33+.018*Math.sin(12*t);
-    add(r*Math.cos(t),.18+.01*Math.cos(12*t),r*Math.sin(t),'#FFF0F5',1.5+rand(),'cream');
+    add(r*Math.cos(t),.18+.01*Math.cos(12*t),r*Math.sin(t),rand()>.35?'#F2D58F':'#C89A4B',1.5+rand(),'cream');
   }
   // Plate.
   for(let i=0;i<1000;i++){
     const r=.75*Math.sqrt(rand()),t=rand()*Math.PI*2;
-    add(r*Math.cos(t),-.56+(rand()-.5)*.018,r*Math.sin(t),'#E0A899',.8+rand(),'plate',.9);
+    add(r*Math.cos(t),-.56+(rand()-.5)*.018,r*Math.sin(t),rand()>.5?'#D5AD61':'#5A411D',.8+rand(),'plate',.9);
   }
   // Tiny pearls and berries around both tiers.
-  const decor=['#FF1493','#FF69B4','#FFFFFF','#FFD700'];
+  const decor=['#080808','#1B160D','#D7AE5C','#F5D98F'];
   for(let i=0;i<620;i++){
     const upper=rand()>.52,t=rand()*Math.PI*2;
     const r=upper?.337:.528;
@@ -235,7 +235,7 @@ const candles=[...document.querySelectorAll('.candle')];
     candleCenters.push({x:cx,z:cz});
     for(let i=0;i<105;i++){
       const y=.18+rand()*.20;
-      add(cx+(rand()-.5)*.014,y,cz+(rand()-.5)*.014,'#FF1493',1.3+rand()*.8,'candle');
+      add(cx+(rand()-.5)*.014,y,cz+(rand()-.5)*.014,rand()>.48?'#D9B45F':'#17130D',1.3+rand()*.8,'candle');
     }
   }
   // Flame points are redrawn each frame so the flame can flicker and be blown out.
